@@ -86,6 +86,16 @@ class GpuMonitor(threading.Thread):
 IMAGE_EXTS = (".png", ".jpg", ".jpeg")
 
 
+def scene_mask_dir(scene):
+    """Masks live under scenes/<scene>/masks for most scenes; three sparse/legacy scenes keep them elsewhere."""
+    special = {
+        "templeSparse": SCENES / "templeSparseRing" / "masks",
+        "dinoSparse": SCENES / "dinoSparseRing" / "masks",
+        "ignatius": SCENES.parent / "iter2_coverage" / "masks",
+    }
+    return special.get(scene, SCENES / scene / "masks")
+
+
 def list_scene_images(scene):
     """Sorted input frames of a scene (PNG and JPEG both occur across thesis scenes)."""
     src_img = SCENES / scene / "images"
@@ -96,7 +106,7 @@ def make_masked_inputs(scene, indices, dst):
     from PIL import Image
     import numpy as np
 
-    src_mask = SCENES / scene / "masks"
+    src_mask = scene_mask_dir(scene)
     files = list_scene_images(scene)
     dst.mkdir(parents=True, exist_ok=True)
     out = []

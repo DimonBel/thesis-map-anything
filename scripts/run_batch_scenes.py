@@ -24,6 +24,10 @@ DEFAULT_SPECS = [
     ("dinoRing", "1,24"),
     ("fine_fence", "17,45"),
     ("fine_flower", "30,40"),
+    # sparse / legacy scenes (masks kept in sibling scene dirs; see scene_mask_dir)
+    ("templeSparse", "2,6"),
+    ("dinoSparse", "3,11"),
+    ("ignatius", "18,39"),
 ]
 
 

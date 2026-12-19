@@ -130,7 +130,8 @@ def main():
     ]
 
     # --- Additional scenes: established hybrid-precision 2-view run (opposite views) ---
-    added_order = ["bust", "ganesha", "fine_dino_skull", "fine_octopus", "fine_plant", "dinoRing", "fine_fence", "fine_flower"]
+    added_order = ["bust", "ganesha", "fine_dino_skull", "fine_octopus", "fine_plant", "dinoRing", "fine_fence", "fine_flower",
+                   "templeSparse", "dinoSparse", "ignatius"]
     baseline_meta = json.loads((ROOT / "work" / "baseline_meta.json").read_text(encoding="utf-8"))
     selection = json.loads((ROOT / "work" / "scene_view_selection.json").read_text(encoding="utf-8"))
     notes_path = ROOT / "work" / "scene_notes.json"
@@ -158,6 +159,7 @@ def main():
             "selected_files": sel.get("selected_files"),
             "selected_original_sizes": sel.get("selected_original_sizes"),
             "selected_azimuth_diff_deg": sel.get("selected_azimuth_diff_deg"),
+            "masks_dir": sel.get("masks_dir"),
             "input_resolution_hw": rt.get("input_resolution_hw"),
             "run_tag": tag,
             "input_files_masked": rt.get("input_files"),
