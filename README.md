@@ -177,7 +177,7 @@ Why the baseline web copy is vertex-colored: per `showcase/_shared/README.md` an
 5. **Inputs were masked** with dataset masks (not raw RGB frames), no calibration/pose inputs were given. Valid pixels are 18.8–30.8% per view; confidence mask off. Depth colormap PNGs are per-view normalized and absolute metric scale was not validated.
 6. **Visual comparison only.** No ground-truth geometry/scale alignment, Chamfer/F-score, camera-pose error or PSNR. The viewer auto-frames each asset, so on-screen size says nothing about metric scale. MapAnything's predicted units/scale factor are not verified against the real object.
 7. **One scene only.** `bust` (52 images) and other scenes were not run.
-8. **No raw photos or checkpoint tensors are published on the site.** Only derived GLBs, PLY point clouds, depth PNGs and metadata are in `site/`; weights and source inputs remain outside `site/`.
+8. **No raw photos or checkpoint tensors are published on the site.** Site media assets are only derived GLBs, the PLY point cloud and depth PNGs (plus the docs, scripts and failure logs listed below); weights, input frames and raw prediction tensors remain outside `site/`.
 9. `expandable_segments` is unsupported on Windows 10 in this PyTorch build (warning); xFormers was disabled.
 
 ## 9. Files created (all under `showcase/map-anything/` unless noted)

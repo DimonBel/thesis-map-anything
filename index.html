@@ -284,7 +284,7 @@
       <div class="depth-item"><a href="./assets/depth/4v392_view3.png" target="_blank"><img src="./assets/depth/4v392_view3.png" alt="Depth map, 4-view 90 degree run, view 3"></a><div class="cap"><span><b>90° · view 3</b> · frame 37</span><span>valid 29,299 px (25.4%)</span></div></div>
     </div>
   </details>
-  <p class="note">Depth PNGs are visualization only. The raw <code>depth_z</code>, <code>depth_along_ray</code>, confidence, mask, intrinsics and camera poses are stored as compressed <code>.npz</code> per view in the GitHub repository under <code>outputs/&lt;run&gt;/raw/</code>.</p>
+  <p class="note">Depth PNGs are visualization only. The raw <code>depth_z</code>, <code>depth_along_ray</code>, confidence, mask, intrinsics and camera poses are kept locally as compressed <code>.npz</code> per view in the project directory (<code>outputs/&lt;run&gt;/raw/</code>) and summarized in <code>results.json</code>; raw prediction tensors are not uploaded to the site repository.</p>
 </section>
 
 <section id="variants">
@@ -449,7 +449,7 @@
         <dt>mapanything</dt><dd>1.1.4 editable from cloned <code>repo/</code></dd>
         <dt>uniception</dt><dd>0.1.7 · huggingface_hub 2.8.0 · trimesh 5.2.5</dd>
         <dt>Inputs</dt><dd>Tanks and Temples <code>templeRing</code>, 47 frames 640×480, dataset object masks</dd>
-        <dt>Raw outputs</dt><dd><code>outputs/&lt;run&gt;/raw/*.npz</code>, <code>raw_forward.pt</code>, <code>runtime.json</code>, <code>export/</code></dd>
+        <dt>Raw outputs</dt><dd>kept locally in the project dir: <code>outputs/&lt;run&gt;/raw/*.npz</code>, <code>raw_forward.pt</code>, <code>runtime.json</code>, <code>export/</code> (raw tensors not uploaded)</dd>
       </dl>
     </div>
   </div>
