@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta MapAnything — templeRing thesis showcase</title>
+<meta name="description" content="Local Meta MapAnything reconstructions of the thesis templeRing scene on a 4 GB GTX 1650 SUPER, shown next to the existing photogrammetry baseline.">
+<style>
+  :root{
+    --bg:#0b0f17; --bg2:#0e1420; --card:#121a27; --card2:#172233; --line:#253248;
+    --text:#e8edf5; --muted:#9aa9be; --dim:#73849b; --accent:#f2a33a; --accent2:#6fd3ff;
+    --good:#6fe0a8; --warn:#ffcc66; --bad:#ff8a80; --radius:16px;
+    --mono:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    --sans:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:
+      radial-gradient(1100px 520px at 85% -10%, rgba(242,163,58,.14), transparent 60%),
+      radial-gradient(900px 480px at 0% 0%, rgba(111,211,255,.10), transparent 55%),
+      var(--bg);
+    color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font:0.9em/1.4 var(--mono);background:#0a1019;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#d7e6f7}
+  .wrap{width:min(1240px,calc(100% - 40px));margin:0 auto}
+  /* nav */
+  nav{position:sticky;top:0;z-index:20;background:rgba(11,15,23,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:18px;height:58px}
+  .brand{font-weight:700;letter-spacing:.02em;color:var(--text);white-space:nowrap}
+  .brand span{color:var(--accent)}
+  nav .links{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+  nav .links a{color:var(--muted)}
+  nav .links a:hover{color:var(--text);text-decoration:none}
+  /* hero */
+  header.hero{padding:58px 0 30px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 12px var(--good);display:inline-block}
+  h1{font-size:clamp(34px,5vw,62px);line-height:1.05;letter-spacing:-.025em;margin:14px 0 14px;font-weight:800}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{font-size:clamp(17px,2vw,20px);color:#c7d3e3;max-width:900px;margin:0 0 18px}
+  .pills{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px}
+  .pill{font-size:13px;color:#cbd8e9;background:rgba(255,255,255,.04);border:1px solid var(--line);padding:4px 11px;border-radius:999px}
+  .pill.good{color:var(--good);border-color:rgba(111,224,168,.35)}
+  .sources{display:flex;flex-wrap:wrap;gap:10px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:600;font-size:14px;transition:.15s}
+  .btn:hover{border-color:var(--accent);text-decoration:none;transform:translateY(-1px)}
+  .btn.cta{background:var(--accent);border-color:var(--accent);color:#1b1305}
+  .btn.cta:hover{filter:brightness(1.07)}
+  .btn svg{width:15px;height:15px;fill:currentColor;flex:none}
+  /* sections */
+  section{padding:34px 0 10px;scroll-margin-top:64px}
+  h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.015em;line-height:1.15;margin:0 0 8px;font-weight:750}
+  h2 .num{color:var(--accent);font:600 15px/1 var(--mono);vertical-align:middle;margin-right:10px;letter-spacing:.02em}
+  .sub{color:var(--muted);max-width:900px;margin:0 0 20px}
+  .grid{display:grid;gap:16px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card h3{margin:0 0 6px;font-size:17px}
+  .card p{margin:0;color:#c2cfdf;font-size:14.5px}
+  .card .tag{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:8px}
+  .card ul{margin:8px 0 0;padding-left:18px;color:#c2cfdf;font-size:14.5px}
+  .card li{margin:4px 0}
+  /* viewer */
+  model-viewer{width:100%;display:block;background:
+      radial-gradient(60% 60% at 50% 45%, #2b394f 0%, #172131 62%, #101824 100%);
+    border-radius:14px;border:1px solid var(--line);--poster-color:transparent;outline:none}
+  .viewer-lg{height:560px}
+  .viewer-md{height:420px}
+  .viewer-sm{height:360px}
+  .viewer-wrap{position:relative}
+  .viewer-hint{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:#dbe6f5;background:rgba(8,12,20,.66);border:1px solid var(--line);padding:3px 9px;border-radius:999px;pointer-events:none}
+  .badge{position:absolute;left:12px;top:12px;font:700 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:7px;background:rgba(8,12,20,.72);border:1px solid var(--line);color:var(--accent2);pointer-events:none}
+  .badge.amber{color:var(--accent)}
+  .badge.good{color:var(--good)}
+  /* primary layout */
+  .primary{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:18px;align-items:stretch}
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stat{background:rgba(8,13,21,.5);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+  .stat .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:700}
+  .stat .v{font-size:20px;font-weight:750;letter-spacing:-.01em;margin-top:2px;line-height:1.2}
+  .stat .v small{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0}
+  .stat .n{font-size:12px;color:var(--muted);margin-top:2px}
+  .dl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .dl a{font-size:13px;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:rgba(8,13,21,.5);color:var(--text);font-weight:600}
+  .dl a:hover{border-color:var(--accent);text-decoration:none}
+  .note{font-size:13px;color:var(--muted);margin-top:12px}
+  .callout{border-left:3px solid var(--accent);background:rgba(242,163,58,.07);padding:11px 14px;border-radius:0 10px 10px 0;color:#d6dfec;font-size:14px;margin-top:14px}
+  .callout.bad{border-left-color:var(--bad);background:rgba(255,138,128,.07)}
+  .callout.good{border-left-color:var(--good);background:rgba(111,224,168,.07)}
+  .callout b{color:var(--text)}
+  /* depth */
+  .depth-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .depth-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .depth-item img{width:100%;height:auto;display:block;border-radius:9px;background:#000}
+  .depth-item .cap{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);margin-top:8px}
+  .depth-item .cap b{color:var(--text);font-weight:600}
+  details.more{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 16px}
+  details.more summary{cursor:pointer;padding:13px 0;font-weight:650;color:#d6e2f2}
+  details.more .depth-grid{padding-bottom:16px}
+  /* tables */
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
+  th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:rgba(8,13,21,.45);font-weight:750}
+  tr:last-child td{border-bottom:none}
+  td.mono,th.mono{font-family:var(--mono);font-size:12.5px}
+  .ok{color:var(--good);font-weight:650}
+  .warn{color:var(--warn);font-weight:650}
+  .bad{color:var(--bad);font-weight:650}
+  .vs-head{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px}
+  .vs-head h3{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .vs-head p{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
+  .tag{display:inline-block;font:700 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:6px;border:1px solid var(--line)}
+  .tag.ma{color:var(--accent);border-color:rgba(242,163,58,.4)}
+  .tag.bl{color:var(--accent2);border-color:rgba(111,211,255,.4)}
+  /* notes */
+  .gaps{counter-reset:gap;display:grid;gap:12px}
+  .gap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 17px 15px 58px;position:relative;counter-increment:gap}
+  .gap::before{content:counter(gap,decimal-leading-zero);position:absolute;left:17px;top:15px;font:700 13px/1.4 var(--mono);color:var(--accent)}
+  .gap h3{margin:0 0 4px;font-size:15.5px;color:var(--text)}
+  .gap p{margin:0;color:#bfcde0;font-size:14px}
+  .gap code{font-size:12px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:13.5px;margin-top:10px}
+  .kv dt{color:var(--dim);font-weight:650;white-space:nowrap}
+  .kv dd{margin:0;color:#c9d6e7;word-break:break-word}
+  footer{margin-top:46px;border-top:1px solid var(--line);padding:24px 0 40px;color:var(--dim);font-size:13px}
+  footer .wrap{display:flex;gap:18px;justify-content:space-between;flex-wrap:wrap}
+  @media (max-width:1000px){
+    .primary{grid-template-columns:1fr}
+    .g3{grid-template-columns:1fr 1fr}
+    .g4{grid-template-columns:1fr 1fr}
+    .viewer-lg{height:480px}
+  }
+  @media (max-width:720px){
+    nav .links{display:none}
+    .g3,.g2,.g4,.vs-head,.depth-grid{grid-template-columns:1fr}
+    .viewer-lg{height:400px}
+    .viewer-md,.viewer-sm{height:340px}
+    .stats{grid-template-columns:1fr 1fr}
+    section{padding:26px 0 8px}
+    header.hero{padding:36px 0 18px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top">MapAnything <span>· thesis showcase</span></a>
+    <div class="links">
+      <a href="#result">Primary result</a>
+      <a href="#depth">Depth maps</a>
+      <a href="#variants">More views</a>
+      <a href="#baseline">Baseline</a>
+      <a href="#notes">Gaps &amp; notes</a>
+      <a href="#sources">Sources</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="eyebrow"><i></i> Local inference on thesis data · templeRing</div>
+    <h1>Meta <em>MapAnything</em><br>on a 4 GB GPU</h1>
+    <p class="lead">A feed-forward transformer that predicts camera poses, metric depth and 3D point maps from a handful of images. We ran the Apache 2.0 checkpoint locally on masked <b>templeRing</b> frames from the thesis pipeline, exported the predictions, and placed them next to the existing 47-view photogrammetry baseline.</p>
+    <div class="pills">
+      <span class="pill good">✓ Ran locally on thesis data</span>
+      <span class="pill">facebook/map-anything-apache</span>
+      <span class="pill">image-only mode · no COLMAP poses given</span>
+      <span class="pill">2–4 views</span>
+      <span class="pill">Python 3.12 · torch 2.9.1+cu126</span>
+    </div>
+    <div class="sources">
+      <a class="btn cta" href="https://github.com/facebookresearch/map-anything" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub · facebookresearch/map-anything
+      </a>
+      <a class="btn" href="https://huggingface.co/facebook/map-anything-apache" target="_blank" rel="noopener">🤗 HF · map-anything-apache</a>
+      <a class="btn" href="https://huggingface.co/facebook/map-anything" target="_blank" rel="noopener">🤗 HF · map-anything (CC-BY-NC)</a>
+      <a class="btn" href="https://map-anything.github.io/" target="_blank" rel="noopener">Project page</a>
+      <a class="btn" href="https://arxiv.org/abs/2509.13414" target="_blank" rel="noopener">Paper · arXiv:2509.13414</a>
+      <a class="btn" href="https://huggingface.co/spaces/facebook/map-anything" target="_blank" rel="noopener">Official demo (not used)</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="what">
+  <h2><span class="num">01</span>What MapAnything does</h2>
+  <p class="sub">From the <a href="https://github.com/facebookresearch/map-anything" target="_blank" rel="noopener">official README</a>: “an open-source research framework for universal metric 3D reconstruction … a simple, end-to-end trained transformer model that directly regresses the factored metric 3D geometry of a scene”. One feed-forward pass replaces per-scene optimization.</p>
+  <div class="grid g3">
+    <div class="card">
+      <span class="tag">Input</span>
+      <h3>Images, optionally with geometry</h3>
+      <p>One or more RGB views. Calibration, camera poses and depth are optional multi-modal inputs. Here we used the <b>image-only</b> path on background-masked templeRing frames — the scene’s COLMAP intrinsics/poses were <b>not</b> supplied.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Model · ≈1.26 B parameters</span>
+      <h3>DINOv2 + multi-view attention + DPT heads</h3>
+      <p>A DINOv2 ViT-g/14 image encoder (24 layers, 1536-d) feeds a 16-layer multi-view transformer with alternating attention. Prediction heads regress per-pixel unit ray directions, depth along ray, camera translation &amp; quaternion, confidence, a non-ambiguous mask and a metric scale factor.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Output</span>
+      <h3>Depth maps, cameras &amp; point maps</h3>
+      <p>Per view: Z-depth, depth along ray, intrinsics, OpenCV cam-to-world pose, confidence and a validity mask. For the web we exported colored PLY point clouds and per-view pixel-grid vertex-colored mesh GLBs following the upstream demo’s export path.</p>
+    </div>
+  </div>
+  <div class="callout"><b>Scope of this page.</b> All numbers below are measured in this local run (19 Dec 2026) on the Apache 2.0 checkpoint (HF revision <code>00f9c245…</code>, 4.91 GB F32 safetensors). No cloud inference, no image uploads, and no raw input photos are published here — only derived depth maps and reconstructed 3D assets.</div>
+</section>
+
+<section id="result">
+  <h2><span class="num">02</span>Primary result — templeRing, 2 views at native 518</h2>
+  <p class="sub">The cleanest result from our runs: frames 1 and 13 of the 47-frame ring (indices 0 and 12), background masked, native <code>longest_side=518</code> mapping → <b>518 × 392</b> input. Drag to orbit; this is per-view geometry, not a fused closed mesh.</p>
+  <div class="primary">
+    <div class="card viewer-wrap" style="padding:12px">
+      <span class="badge good">MapAnything · Apache 2.0 · 2 views @ 518×392</span>
+      <model-viewer class="viewer-lg"
+        src="./assets/mapanything_templeRing_2v518.glb"
+        camera-controls touch-action="pan-y"
+        camera-orbit="0deg 72deg auto"
+        interaction-prompt="none" shadow-intensity="0" exposure="1.05"
+        alt="MapAnything reconstruction of the templeRing model from two masked views, showing a pale sandstone temple front in 3D">
+      </model-viewer>
+      <div class="viewer-hint">drag to orbit · scroll / pinch to zoom</div>
+      <div class="dl">
+        <a href="./assets/mapanything_templeRing_2v518.glb" download>⬇ GLB · 5.80 MB</a>
+        <a href="./assets/mapanything_templeRing_2v518_points.ply" download>⬇ colored PLY · 1.81 MB</a>
+        <a href="./assets/depth/2v518_view0.png" target="_blank">Depth view 0</a>
+        <a href="./assets/depth/2v518_view1.png" target="_blank">Depth view 1</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:10px">Measured on this machine</h3>
+      <div class="stats">
+        <div class="stat"><div class="k">Scene</div><div class="v">templeRing</div><div class="n">Tanks and Temples ring · 47 frames available</div></div>
+        <div class="stat"><div class="k">Input views</div><div class="v">2 <small>of 47</small></div><div class="n">frames 1 &amp; 13 (indices 0, 12) · masked</div></div>
+        <div class="stat"><div class="k">Valid pixels</div><div class="v">113,367</div><div class="n">50,884 (25.1%) + 62,483 (30.8%)</div></div>
+        <div class="stat"><div class="k">Mesh</div><div class="v">219,294 <small>tris</small></div><div class="n">113,044 vertices · 2 per-view meshes</div></div>
+        <div class="stat"><div class="k">GLB / PLY</div><div class="v">5.80 / 1.81 <small>MB</small></div><div class="n">vertex color + smooth normals, double-sided</div></div>
+        <div class="stat"><div class="k">Inference</div><div class="v">33.8 <small>s</small></div><div class="n">model load 132.4 s · total run 174.7 s</div></div>
+        <div class="stat"><div class="k">Peak RAM</div><div class="v">6,905 <small>MB</small></div><div class="n">own process working set (loading dominates)</div></div>
+        <div class="stat"><div class="k">Peak VRAM</div><div class="v">3,240 <small>MiB</small></div><div class="n">torch reserved (3,067 alloc.) · device peak +3,317 MiB sampled</div></div>
+      </div>
+      <dl class="kv">
+        <dt>GPU</dt><dd>NVIDIA GTX 1650 SUPER, 4 GB (Turing, sm_75) · target ≤ ~3.2 GB</dd>
+        <dt>CPU / RAM</dt><dd>Intel i3-10100 (4c/8t) · 16 GB RAM · Windows 10</dd>
+        <dt>Precision</dt><dd>fp16 DINOv2 + info-sharing under autocast; fp32 geometric encoders and heads (hybrid)</dd>
+        <dt>Checkpoint</dt><dd>facebook/map-anything-apache · <code>model.safetensors</code> 4,914,062,480 B · F32 → 168 fp32 + 568 fp16 tensors on GPU (2,545 MiB)</dd>
+        <dt>Model</dt><dd>1.26 B parameters · code <code>map-anything</code> 1.1.4 @ <code>b9e220cd</code></dd>
+      </dl>
+    </div>
+  </div>
+  <div class="callout good"><b>What you are looking at.</b> Two per-view surface sheets placed in MapAnything’s predicted world frame (upstream demo convention: 180° rotation about X). The front of the model is clearly recognizable, but this is <b>one side only</b> — the back never appears, the surface is pale/smooth with sheet-like edges, and a few isolated points float around the silhouette. The holes inside the openings are partly filled with predicted geometry in view 0; see the depth maps below.</div>
+</section>
+
+<section id="depth">
+  <h2><span class="num">03</span>Predicted depth maps</h2>
+  <p class="sub">Per-view <code>depth_z</code> from the primary 2-view run, colorized with the inferno colormap normalized to the 2nd–98th percentile of valid pixels in each view. <b>Black = masked, invalid or zero depth.</b> Colors are relative within each view — do not compare absolute depth between the two images from these PNGs.</p>
+  <div class="depth-grid">
+    <div class="depth-item">
+      <a href="./assets/depth/2v518_view0.png" target="_blank"><img src="./assets/depth/2v518_view0.png" alt="Inferno-colored depth map of view 0 (frame 1); temple front fills the center, black invalid regions, valid depth median 12.04 in model units"></a>
+      <div class="cap"><span><b>View 0 · frame 1</b> · index 0</span><span>valid 50,884 px (25.1%) · median z 12.04</span></div>
+    </div>
+    <div class="depth-item">
+      <a href="./assets/depth/2v518_view1.png" target="_blank"><img src="./assets/depth/2v518_view1.png" alt="Inferno-colored depth map of view 1 (frame 13); oblique temple side, valid depth median 9.58 in model units"></a>
+      <div class="cap"><span><b>View 1 · frame 13</b> · index 12</span><span>valid 62,483 px (30.8%) · median z 9.58</span></div>
+    </div>
+  </div>
+  <details class="more">
+    <summary>More depth maps — 4-view runs at 392 × 294 (8 images)</summary>
+    <p class="sub" style="margin:0 0 12px">Two extra 4-view runs at a reduced long side (392 px) so they fit the 4 GB card. Left-to-right order follows the sorted input frames. Arc run: frames 1, 5, 9, 13. 90° run: frames 1, 13, 25, 37.</p>
+    <div class="depth-grid">
+      <div class="depth-item"><a href="./assets/depth/4v392arc_view0.png" target="_blank"><img src="./assets/depth/4v392arc_view0.png" alt="Depth map, 4-view arc run, view 0"></a><div class="cap"><span><b>Arc · view 0</b> · frame 1</span><span>valid 26,703 px (23.2%)</span></div></div>
+      <div class="depth-item"><a href="./assets/depth/4v392arc_view1.png" target="_blank"><img src="./assets/depth/4v392arc_view1.png" alt="Depth map, 4-view arc run, view 1"></a><div class="cap"><span><b>Arc · view 1</b> · frame 5</span><span>valid 32,504 px (28.2%)</span></div></div>
+      <div class="depth-item"><a href="./assets/depth/4v392arc_view2.png" target="_blank"><img src="./assets/depth/4v392arc_view2.png" alt="Depth map, 4-view arc run, view 2"></a><div class="cap"><span><b>Arc · view 2</b> · frame 9</span><span>valid 21,675 px (18.8%)</span></div></div>
+      <div class="depth-item"><a href="./assets/depth/4v392arc_view3.png" target="_blank"><img src="./assets/depth/4v392arc_view3.png" alt="Depth map, 4-view arc run, view 3"></a><div class="cap"><span><b>Arc · view 3</b> · frame 13</span><span>valid 33,815 px (29.3%)</span></div></div>
+      <div class="depth-item"><a href="./assets/depth/4v392_view0.png" target="_blank"><img src="./assets/depth/4v392_view0.png" alt="Depth map, 4-view 90 degree run, view 0"></a><div class="cap"><span><b>90° · view 0</b> · frame 1</span><span>valid 26,879 px (23.3%)</span></div></div>
+      <div class="depth-item"><a href="./assets/depth/4v392_view1.png" target="_blank"><img src="./assets/depth/4v392_view1.png" alt="Depth map, 4-view 90 degree run, view 1"></a><div class="cap"><span><b>90° · view 1</b> · frame 13</span><span>valid 33,794 px (29.3%)</span></div></div>
+      <div class="depth-item"><a href="./assets/depth/4v392_view2.png" target="_blank"><img src="./assets/depth/4v392_view2.png" alt="Depth map, 4-view 90 degree run, view 2"></a><div class="cap"><span><b>90° · view 2</b> · frame 25</span><span>valid 26,569 px (23.1%)</span></div></div>
+      <div class="depth-item"><a href="./assets/depth/4v392_view3.png" target="_blank"><img src="./assets/depth/4v392_view3.png" alt="Depth map, 4-view 90 degree run, view 3"></a><div class="cap"><span><b>90° · view 3</b> · frame 37</span><span>valid 29,299 px (25.4%)</span></div></div>
+    </div>
+  </details>
+  <p class="note">Depth PNGs are visualization only. The raw <code>depth_z</code>, <code>depth_along_ray</code>, confidence, mask, intrinsics and camera poses are stored as compressed <code>.npz</code> per view in the GitHub repository under <code>outputs/&lt;run&gt;/raw/</code>.</p>
+</section>
+
+<section id="variants">
+  <h2><span class="num">04</span>More views at 392 × 294 — two honest failure modes</h2>
+  <p class="sub">To fit the 4 GB card we lowered the input long side to 392 px (→ 392 × 294) and fed four frames. Both runs produced finite, valid outputs and completed normally, but <b>neither is a clean fused object</b>. They are shown because the difference between them is informative about view spacing without global alignment.</p>
+  <div class="grid g2">
+    <div class="card">
+      <span class="badge amber" style="position:static;display:inline-block;margin-bottom:8px">4 views · ~90° arc · frames 1, 5, 9, 13</span>
+      <div class="viewer-wrap">
+        <model-viewer class="viewer-md"
+          src="./assets/mapanything_templeRing_4v392_arc.glb"
+          camera-controls touch-action="pan-y"
+          interaction-prompt="none" shadow-intensity="0" exposure="1.05"
+          alt="MapAnything reconstruction from four views spaced along an arc; coherent overall block but with overlapping surface sheets and black streaks">
+        </model-viewer>
+        <div class="viewer-hint">drag to orbit</div>
+      </div>
+      <h3 style="margin-top:12px">Coherent footprint, overlapping sheets</h3>
+      <p>Adjacent views overlap enough to sit in one rough block (bbox extent 6.7 × 5.0 × 5.9 model units), but neighboring surfaces do not fuse: stacked sheets and black streaks from masked/background pixels remain. GLB <b>5.84 MB</b> · 114,370 verts / 219,502 tris · 114,697 valid points.</p>
+      <p style="margin-top:8px;color:var(--muted)">Inference 22.6 s · total 100.8 s (model load 73.4 s) · peak RAM 7,492 MB · torch reserved 3,106 MiB · sampled device peak +3,188 MiB over idle. Model load was faster here simply because the OS file cache was warm.</p>
+    </div>
+    <div class="card">
+      <span class="badge amber" style="position:static;display:inline-block;margin-bottom:8px">4 views · 90° apart · frames 1, 13, 25, 37</span>
+      <div class="viewer-wrap">
+        <model-viewer class="viewer-md"
+          src="./assets/mapanything_templeRing_4v392.glb"
+          camera-controls touch-action="pan-y"
+          camera-orbit="60deg 70deg auto"
+          interaction-prompt="none" shadow-intensity="0" exposure="1.05"
+          alt="MapAnything reconstruction from four views 90 degrees apart; the geometry falls into separate disconnected shells around the scene">
+        </model-viewer>
+        <div class="viewer-hint">drag to orbit</div>
+      </div>
+      <h3 style="margin-top:12px">Four disconnected shells</h3>
+      <p>With ~90° between views there is too little overlap: the model outputs four partial shells that <b>do not align</b> into one object. Their bounding box stretches to 7.7 × 6.5 × 11.2 units (depth almost double the 2-view result). GLB <b>5.94 MB</b> · 116,133 verts / 223,376 tris · 116,541 valid points.</p>
+      <p style="margin-top:8px;color:var(--muted)">Inference 41.8 s · total 136.9 s (model load 84.0 s) · peak RAM 5,339 MB · torch reserved 3,106 MiB · sampled device peak +3,196 MiB over idle.</p>
+    </div>
+  </div>
+  <div class="callout bad"><b>Reading the two cards above:</b> the model is not doing bundle adjustment or TSDF fusion. Each view contributes a pixel-grid mesh in the predicted world frame, so sparse non-overlapping views show up as separate shells and overlapping views show up as stacked sheets. More views at native 518, or pose/calibration inputs, were not run here — see the gaps section.</div>
+</section>
+
+<section id="baseline">
+  <h2><span class="num">05</span>MapAnything vs the existing thesis baseline</h2>
+  <p class="sub">The baseline is the <code>obj3d</code> pipeline’s already-produced templeRing result (47 COLMAP-registered views, reconstruction + export). The copy shown here is the shared web-optimized GLB from <code>showcase/_shared/baseline/templeRing.glb</code>: 64,979 faces, vertex-colored bake of the original atlas, 1.95 MB.</p>
+  <div class="vs-head">
+    <div>
+      <h3><span class="tag ma">MapAnything</span> 2 masked views @ 518 × 392</h3>
+      <p>Feed-forward, image-only, one pass per run. One side of the temple; pale vertex-colored pixel-grid sheets; no fusion, no texture, no refinement.</p>
+      <div class="viewer-wrap">
+        <model-viewer class="viewer-sm"
+          src="./assets/mapanything_templeRing_2v518.glb"
+          camera-controls touch-action="pan-y"
+          camera-orbit="0deg 72deg auto"
+          interaction-prompt="none" shadow-intensity="0" exposure="1.05"
+          alt="MapAnything two-view reconstruction of templeRing">
+        </model-viewer>
+      </div>
+    </div>
+    <div>
+      <h3><span class="tag bl">Baseline · obj3d pipeline</span> 47 views, photogrammetry</h3>
+      <p>Full ring of 47 frames; single isolated mesh with complete silhouette. Web copy is simplified and baked to vertex colors; the 61.9 MB source remains in the pipeline outputs.</p>
+      <div class="viewer-wrap">
+        <model-viewer class="viewer-sm"
+          src="./assets/baseline_templeRing.glb"
+          camera-controls touch-action="pan-y"
+          interaction-prompt="none" shadow-intensity="0" exposure="1.05"
+          alt="Baseline photogrammetry reconstruction of templeRing from 47 views">
+        </model-viewer>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap" style="margin-top:16px">
+    <table>
+      <thead><tr><th style="width:22%">Fact</th><th style="width:39%">MapAnything (Apache 2.0, this run)</th><th style="width:39%">Baseline (obj3d photogrammetry)</th></tr></thead>
+      <tbody>
+        <tr><td><b>Input</b></td><td>2 of 47 frames (1 &amp; 13), masked; no cameras/depth given</td><td>47 of 47 frames; COLMAP sparse cameras + masks</td></tr>
+        <tr><td><b>Reconstruction type</b></td><td>Feed-forward per-pixel ray/depth/pose → per-view point maps; <b>not fused</b></td><td>Multi-view photogrammetry + object isolation + textured mesh export</td></tr>
+        <tr><td><b>Viewer asset</b></td><td>GLB <b>5,799,216 B</b> (5.80 MB) · PLY 1,814,115 B (1.81 MB)</td><td>Web GLB <b>1,952,752 B</b> (1.95 MB) · vertex-color bake, no texture</td></tr>
+        <tr><td><b>Geometry in viewer</b></td><td>113,044 vertices · 219,294 triangles · 2 per-view meshes</td><td>32,551 vertices · 64,979 triangles · single mesh</td></tr>
+        <tr><td><b>Source / original size</b></td><td>Raw predictions saved separately (<code>.npz</code> per view + <code>raw_forward.pt</code>); no simplification applied to GLB</td><td>Original <code>object_display.glb</code>: 61,913,056 B · 819,427 faces · 2,458,281 vertices</td></tr>
+        <tr><td><b>Coverage (visual)</b></td><td>One side only; back unseen; small floaters; openings partly filled in view 0</td><td>Full 360° object, isolated on empty background; complete silhouette</td></tr>
+        <tr><td><b>Appearance</b></td><td>Pale cream/yellow, smooth lit surface, pixel-grid sheet edges, black artifacts</td><td>Warm sandstone color; cleaner detail and edges (high-frequency texture detail smoothed by the vertex-color bake)</td></tr>
+        <tr><td><b>Colour source</b></td><td>Input RGB pixels at valid points (vertex <code>COLOR_0</code>)</td><td>Texture sampled at corner UVs → linear vertex <code>COLOR_0</code> (shared web copy)</td></tr>
+        <tr><td><b>Modeling cost</b></td><td>Image-only forward pass: <b>33.8 s</b> inference (174.7 s incl. cold load)</td><td>Pipeline stages (read-only <code>stats.json</code>): cameras 102.8 s · reconstruct 220.8 s · export 374.4 s</td></tr>
+        <tr><td><b>Peak resources</b></td><td>RAM 6,905 MB (own working set, load + inference) · VRAM 3,240 MiB torch reserved / 3,067 MiB allocated</td><td>VRAM 409–650 MB across those stages · peak RSS 8,219 MB in export (6,905 MB-scale RAM only during our weight load; not directly comparable)</td></tr>
+        <tr><td><b>Quantitative accuracy</b></td><td colspan="2" class="warn">Not measured — no ground-truth alignment, Chamfer distance, F-score or PSNR was computed for either result in this task. This page is a visual and operational comparison, not a benchmark.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout"><b>What this comparison shows:</b> with only 2 views and no camera inputs, MapAnything recovers a recognizable, metric-scaled 3D reading of the temple front in one 34 s pass and exports a viewer-ready 5.8 MB GLB. The 47-view photogrammetry baseline remains far more complete as an <i>isolated object</i> (all sides, clean silhouette) and its web copy is 3× smaller. The two sets of resource numbers are not apples-to-apples: MapAnything’s RAM peak is dominated by streaming the 4.9 GB F32 checkpoint on a 16 GB machine, while the baseline’s listed peaks come from per-stage stats of a different pipeline.</div>
+</section>
+
+<section id="notes">
+  <h2><span class="num">06</span>Known gaps &amp; honest notes</h2>
+  <p class="sub">Everything that did not go smoothly, what was skipped, and what the results do <b>not</b> establish.</p>
+  <div class="gaps">
+    <div class="gap">
+      <h3>Reduced-budget runs, not the default full pipeline</h3>
+      <p>The 4 GB GTX 1650 SUPER cannot hold the 1.26 B-parameter model in its checkpoint format (4.9 GB F32 weights alone). We ran only 2 or 4 views, at native 518 (2 views) or reduced 392 × 294 (4 views). The 47-view case, native-518 multi-view, and any second scene (<code>bust</code> etc.) were <b>not attempted</b> — the showcase is single-scene. Upstream profiling targets much larger GPUs; we did not measure their recommended VRAM.</p>
+    </div>
+    <div class="gap">
+      <h3>Precision workaround was required; all-fp16 inference produced NaNs</h3>
+      <p>The README’s fp16/bf16 AMP recipe assumes fp32 weights. On this card, pure fp16 weights first hit dtype mismatches in blocks where upstream disables autocast, and once those were bypassed the dense outputs were entirely NaN (<b>203,056 / 203,056</b> depth and confidence values NaN per 518 × 392 view). Keeping only the geometric encoders fp32 still gave all-NaN dense maps while camera poses were finite. The configuration that worked keeps <b>both</b> geometric encoders and the dense/pose/scale heads in fp32 (168 fp32 + 568 fp16 tensors, 2,545 MiB on GPU), leaves DINOv2 + info-sharing fp16 under autocast, and casts features at the two boundaries. Two upstream fp32-only assumptions were patched <b>in memory in our script</b> (pointmap conversion used a float32 <code>torch.eye</code>; intrinsics recovery used <code>torch.linalg.solve</code> on fp16 rays). The cloned repository itself was not edited.</p>
+    </div>
+    <div class="gap">
+      <h3>2-view 518 run: saving bug recovered from saved raw outputs</h3>
+      <p>The GPU inference of the primary run completed in 33.8 s and all raw tensors were finite (0 NaN / 0 Inf). The saving step then crashed on a PNG colorize indexing bug (<code>TypeError: NumPy boolean array indexing assignment requires a 0 or 1-dimensional input</code>) after <code>raw_forward.pt</code> had been written. We fixed the bug and ran <code>postprocess_from_raw.py</code> offline on the saved raw outputs with the same postprocessing arguments; no inference was re-run for that result. The original error remains recorded in <code>outputs/templeRing_2v518_hybrid_h32/runtime.json</code>.</p>
+    </div>
+    <div class="gap">
+      <h3>View spacing matters; 4 views did not produce a fused object</h3>
+      <p>At 90° spacing the four views barely overlap and MapAnything outputs four disconnected partial shells. At ~30° spacing (frames 1, 5, 9, 13) it stays in one rough block but shows stacked overlapping sheets and black streaks where masked/background pixels were predicted inside openings. There is no global alignment, bundle adjustment or mesh fusion step in this demo — do not read the 4-view cards as a clean multi-view reconstruction.</p>
+    </div>
+    <div class="gap">
+      <h3>Masks, background and coverage</h3>
+      <p>Input frames were multiplied by the dataset’s object masks, so the model saw the object on black. Valid model-masked depth covers only <b>18.8–30.8%</b> of pixels depending on view; the model’s non-ambiguous mask and edge mask were applied, the optional confidence mask was not. Depth maps show some predicted surface inside open arches (view 0) and a few isolated specks. The scene’s COLMAP intrinsics/poses were deliberately not passed, so this tests the image-only path only.</p>
+    </div>
+    <div class="gap">
+      <h3>Metric scale, orientation and accuracy were not validated</h3>
+      <p>MapAnything applies its predicted metric scaling factor (6.47 for the 2-view run, 6.33 arc, 6.20 for the 90° run) and reports coordinates in its own metric frame (2-view bounding box ≈ 9.46 × 7.07 × 6.48 units). We did not compare these to the real templeRing dimensions or to the baseline’s scale; model-viewer auto-frames every asset, so apparent size on screen says nothing about metric agreement. Export follows upstream’s 180° rotation about X for upright display. No ground-truth geometry, Chamfer/F-score, or camera-pose error was computed — <b>visual similarity is not geometric accuracy</b>.</p>
+    </div>
+    <div class="gap">
+      <h3>Web export and baseline caveats</h3>
+      <p>MapAnything GLBs are unsimplified unions of per-view pixel-grid triangles (~219k–223k tris, 5.8–5.9 MB) with a white double-sided material × vertex colors and cached smooth normals. They are not watertight and rely on double-sided rendering. The baseline viewer asset is a <b>web-optimized derivative</b> (64,979 faces, baked vertex colors; 61.9 MB source → 1.95 MB) produced by the shared showcase tooling, not the raw 47-view mesh; its source atlas gave templeRing a vertex-color bake rather than a texture.</p>
+    </div>
+    <div class="gap">
+      <h3>Environment and install hiccups</h3>
+      <p>Installing <code>mapanything</code> with <code>pip install -e repo</code> pulled <code>torch 2.16.0</code> from PyPI (replacing the cu126 build), so torch/torchvision were force-reinstalled as <code>2.9.1+cu126</code> / <code>0.24.1+cu126</code>. An early direct constructor call began fetching DINOv2 ViT-g weights from Torch Hub; it was aborted and removed — the 4.91 GB HF checkpoint is the only source of weights used. <code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code> is accepted but prints “not supported on this platform” on Windows 10; it had no measurable effect. xFormers was disabled (<code>XFORMERS_DISABLED=1</code>), so PyTorch SDPA/eager paths were used.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sources">
+  <h2><span class="num">07</span>Sources, licence &amp; reproducibility</h2>
+  <div class="grid g3">
+    <div class="card">
+      <span class="tag">Upstream</span>
+      <h3>Code &amp; weights</h3>
+      <ul>
+        <li><a href="https://github.com/facebookresearch/map-anything" target="_blank" rel="noopener">github.com/facebookresearch/map-anything</a> — code Apache 2.0; cloned at commit <code>b9e220cd778b8559e8a868a553bc6890e684ae94</code>.</li>
+        <li><a href="https://huggingface.co/facebook/map-anything-apache" target="_blank" rel="noopener">huggingface.co/facebook/map-anything-apache</a> — Apache 2.0 model used here, revision <code>00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a</code>.</li>
+        <li><a href="https://huggingface.co/facebook/map-anything" target="_blank" rel="noopener">huggingface.co/facebook/map-anything</a> — CC-BY-NC 4.0 research variant; not used.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="tag">Paper &amp; project</span>
+      <h3>Citation</h3>
+      <p>Keetha, Müller, Schönberger et al. <i>MapAnything: Universal Feed-Forward Metric 3D Reconstruction.</i> International Conference on 3D Vision (3DV), 2026.</p>
+      <ul>
+        <li><a href="https://arxiv.org/abs/2509.13414" target="_blank" rel="noopener">arXiv:2509.13414</a></li>
+        <li><a href="https://map-anything.github.io/" target="_blank" rel="noopener">map-anything.github.io</a></li>
+        <li><a href="https://huggingface.co/spaces/facebook/map-anything" target="_blank" rel="noopener">Official HF Space (online demo — not used for these results)</a></li>
+      </ul>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px">MapAnything is by Meta and Carnegie Mellon University. This page is an independent thesis showcase, not affiliated with or endorsed by Meta.</p>
+    </div>
+    <div class="card">
+      <span class="tag">This run</span>
+      <h3>Stack &amp; artifacts</h3>
+      <dl class="kv">
+        <dt>Python</dt><dd>3.12.10 · own venv</dd>
+        <dt>torch</dt><dd>2.9.1+cu126 · torchvision 0.24.1+cu126</dd>
+        <dt>mapanything</dt><dd>1.1.4 editable from cloned <code>repo/</code></dd>
+        <dt>uniception</dt><dd>0.1.7 · huggingface_hub 2.8.0 · trimesh 5.2.5</dd>
+        <dt>Inputs</dt><dd>Tanks and Temples <code>templeRing</code>, 47 frames 640×480, dataset object masks</dd>
+        <dt>Raw outputs</dt><dd><code>outputs/&lt;run&gt;/raw/*.npz</code>, <code>raw_forward.pt</code>, <code>runtime.json</code>, <code>export/</code></dd>
+      </dl>
+    </div>
+  </div>
+  <p class="note" style="margin-top:16px">Reproduction commands, exact failure logs, full <code>results.json</code> and caveats live in the companion GitHub repository. If you downloaded this page from GitHub Pages, the source repo is linked from the repository URL in the footer.</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b>Meta MapAnything · templeRing thesis showcase</b><br>Generated 19 Dec 2026 · local inference only · assets hosted with GitHub Pages.</div>
+    <div>Bundled viewer: Google <code>&lt;model-viewer&gt;</code> 0.8.2 · baseline web asset: shared obj3d showcase tooling.<br>No raw input photographs are published on this page.</div>
+  </div>
+</footer>
+
+<script type="module" src="./model-viewer.min.js"></script>
+</body>
+</html>
