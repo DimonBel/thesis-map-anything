@@ -7,6 +7,7 @@ Run with --help for options. All outputs stay under showcase/map-anything/.
 import argparse
 import gc
 import json
+import math
 import os
 import subprocess
 import sys
@@ -17,8 +18,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WEIGHTS = ROOT / "weights"
-SCENES = Path(r"D:\UNI\THESIS\obj3d-agents\output\scenes")
+# Thesis data root (read-only external input). Default resolves to the sibling
+# obj3d-agents/output/scenes next to the showcase directory; override with OBJ3D_SCENES_DIR.
+SCENES = Path(os.environ.get("OBJ3D_SCENES_DIR", ROOT.parents[1] / "obj3d-agents" / "output" / "scenes"))
 os.environ.setdefault("XFORMERS_DISABLED", "1")
+
+
+def json_safe(obj):
+    """Recursively replace non-finite floats with None so runtime records are strict JSON."""
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    if isinstance(obj, dict):
+        return {str(k): json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [json_safe(v) for v in obj]
+    return obj
 
 
 def nvidia_free_mb():
@@ -489,7 +503,7 @@ def main():
         result["gpu_used_after_mib"] = used_after
         result["finished_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
         with open(out_dir / "runtime.json", "w", encoding="utf-8") as f:
-            json.dump(result, f, indent=2)
+            json.dump(json_safe(result), f, indent=2, allow_nan=False)
         log(f"DONE status={result['status']} total={result['runtime_total_s']}s ram_peak_ws={result['ram_peak_ws_mb']} MB gpu_peak_total={result.get('gpu_total_used_peak_mib_sampled')} MiB")
         log_f.close()
     return 0 if result["status"] == "ok" else 2

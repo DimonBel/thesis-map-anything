@@ -12,13 +12,13 @@ Local run of **Meta MapAnything** (Apache 2.0 checkpoint) on the thesis `templeR
 
 | Run tag (`outputs/<tag>/`) | Views (frame indices) | Input res (H×W) | Status | Valid pixels | Mesh verts / tris | GLB / PLY | Inference | Total wall | Peak RAM | Peak VRAM |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `templeRing_2v518_hybrid_h32` **(primary)** | 2 (0, 12 → frames 1, 13) | 392×518 | finite, valid; postprocessed offline after a PNG-save bug | 113,367 | 113,044 / 219,294 | 5,799,216 B / 1,814,115 B | 33.8 s | 174.7 s | 6,905 MB | 3,240 MiB torch reserved (3,067 alloc.; device total peak +3,317 MiB sampled) |
-| `templeRing_4v392_arc_hybrid_h32` | 4 (0, 4, 8, 12 → frames 1, 5, 9, 13) | 294×392 | finite, valid; **messy** (overlapping sheets, black streaks) | 114,697 | 114,370 / 219,502 | 5,840,924 B / 1,835,395 B | 22.6 s | 100.8 s | 7,492 MB | 3,106 MiB reserved (2,937.5 alloc.; device +3,188 MiB) |
-| `templeRing_4v392_hybrid_h32` | 4 (0, 12, 24, 36 → frames 1, 13, 25, 37) | 294×392 | finite, valid; **4 disconnected shells** (too little overlap) | 116,541 | 116,133 / 223,376 | 5,936,788 B / 1,864,899 B | 41.8 s | 136.9 s | 5,339 MB | 3,106 MiB reserved (2,937.5 alloc.; device +3,196 MiB) |
+| `templeRing_2v518_hybrid_h32` **(primary)** | 2 (0, 12 → frames 1, 13) | 392×518 | finite, valid; postprocessed offline after a PNG-save bug | 113,367 | 113,044 / 219,294 | 5,799,216 B / 1,814,115 B | 33.8 s | 174.7 s | 6,905 MB | 3,240 MiB reserved (3,067 alloc.); device +3,317 MiB over both run-start baseline and sampled min (381 MiB) |
+| `templeRing_4v392_arc_hybrid_h32` | 4 (0, 4, 8, 12 → frames 1, 5, 9, 13) | 294×392 | finite, valid; **messy** (overlapping sheets, black streaks) | 114,697 | 114,370 / 219,502 | 5,840,924 B / 1,835,395 B | 22.6 s | 100.8 s | 7,492 MB | 3,106 MiB reserved (2,937.5 alloc.); device +3,177 MiB over run-start 370 MiB baseline / +3,188 MiB over sampled 359 MiB min |
+| `templeRing_4v392_hybrid_h32` | 4 (0, 12, 24, 36 → frames 1, 13, 25, 37) | 294×392 | finite, valid; **4 disconnected shells** (too little overlap) | 116,541 | 116,133 / 223,376 | 5,936,788 B / 1,864,899 B | 41.8 s | 136.9 s | 5,339 MB | 3,106 MiB reserved (2,937.5 alloc.); device +3,196 MiB over run-start 381 MiB baseline / +3,227 MiB over sampled 350 MiB min |
 
 - Total wall = script start to result save, including cold/warm model load from local weights (132.4 s, 73.4 s, 84.0 s respectively). Peak RAM = this process's peak working set during that process (includes loading; the machine had other workers).
-- VRAM peak = `torch.cuda.max_memory_reserved()`; sampled device total from `nvidia-smi` minus minimum used during the run is reported as "device +…"; idle baseline was ~350–381 MiB from other processes. The 2-view 518 run peaked at 3.24 GiB reserved, marginally above the ~3.2 GB soft target; the 4-view runs stayed at 3.03 GiB reserved / ~3.12 GiB device delta.
-- `gpu_total_used_peak_delta_over_min_mib` values: 3317 (2v518), 3188 (arc 4v), 3227 (90° 4v, over the 350 MiB minimum). Torch peak allocated values: 3067.0 / 2937.5 / 2937.5 MiB. Weights on GPU after loading: 2545 MiB.
+- VRAM peak = `torch.cuda.max_memory_reserved()`; sampled device total from `nvidia-smi` minus the used memory at the start of the run (`gpu_total_used_peak_delta_over_baseline_mib`) or minus the sampled minimum (`gpu_total_used_peak_delta_over_min_mib`) is reported as "device +…"; other processes held ~350–381 MiB at run start. The 2-view 518 run peaked at **3,240 MiB = 3.16 GiB (≈3.40 GB decimal)** reserved, marginally above the ~3.2 GB soft target; the 4-view runs stayed at 3,106 MiB = 3.03 GiB reserved / ~3.11–3.15 GiB device delta over the sampled minimum.
+- Per-run GPU deltas (MiB): run-start baseline / sampled minimum / sampled peak total / delta over baseline / delta over sampled min = 381 / 381 / 3,698 / 3,317 / 3,317 (2v518); 370 / 359 / 3,547 / 3,177 / 3,188 (arc 4v); 381 / 350 / 3,577 / 3,196 / 3,227 (90° 4v). Torch peak allocated values: 3,067.0 / 2,937.5 / 2,937.5 MiB. Weights on GPU after loading: 2,545 MiB.
 - Every run applied the dataset object masks to the input frames (background set to black), used image-only mode (no COLMAP intrinsics/poses), `apply_mask=True`, `mask_edges=True`, `apply_confidence_mask=False`.
 - Metrics per view (from `runtime.json`):
   - 2v518: view0 50,884 valid px (25.1%), median z 12.037; view1 62,483 px (30.8%), median z 9.584; metric scaling factor 6.4736.
@@ -40,9 +40,9 @@ Local run of **Meta MapAnything** (Apache 2.0 checkpoint) on the thesis `templeR
   - Code: https://github.com/facebookresearch/map-anything at commit `b9e220cd778b8559e8a868a553bc6890e684ae94` (package version 1.1.4), cloned to `repo/` and installed editable **unmodified**.
   - Model architecture per config: DINOv2 ViT-g/14 24-layer encoder (1536-d), 16-layer multi-view attention (`aat_16_layers_dinov2_vitg_init`), DPT+pose heads; 1,261.87 M parameters by meta state-dict count. The `dpt_feature_head.*` state-dict keys are aliases of `dense_head.0.*`; 76 alias keys were mapped via safetensors metadata.
   - Other variant `facebook/map-anything` is CC-BY-NC 4.0 and was not used.
-- **Data (read-only):** `D:\UNI\THESIS\obj3d-agents\output\scenes\templeRing\`
+- **Data (read-only external thesis input):** `obj3d-agents/output/scenes/templeRing/` (a sibling of `showcase/` in the thesis workspace; not part of this repo). `scripts/run_inference.py` resolves that sibling root by default and accepts `OBJ3D_SCENES_DIR` to point elsewhere.
   - 47 selected input PNGs at 640×480; matching 47 object masks (255 = object); COLMAP sparse model present but **not used** as model input.
-  - Baseline comparison: `final/object_display.glb` (61,913,056 B; 819,427 faces; 2,458,281 vertices) and its shared web copy `showcase/_shared/baseline/templeRing.glb` (1,952,752 B; 64,979 faces; 32,551 vertices; vertex-color bake, no texture, per `_shared/baseline/baseline.json`).
+  - Baseline comparison: `final/object_display.glb` (61,913,056 B; 819,427 faces; 2,458,281 vertices) and its shared web copy `_shared/baseline/templeRing.glb` (1,952,752 B; 64,979 faces; 32,551 vertices; vertex-color bake, no texture, per `_shared/baseline/baseline.json`; copied into the site as `assets/baseline_templeRing.glb`).
   - Baseline stage stats from the scene's read-only `stats.json` files: cameras 102.778 s (peak RSS 612.2 MB, VRAM 409 MB), photogrammetry reconstruct 220.836 s (741.6 MB, 609 MB), export 374.447 s (8219.1 MB, 650 MB), all 47 views.
 - **Second scene (`bust`):** not attempted (time/VRAM budget; only `templeRing` was run).
 
@@ -50,14 +50,13 @@ Local run of **Meta MapAnything** (Apache 2.0 checkpoint) on the thesis `templeR
 
 Machine: Windows 10, Intel i3-10100 (4c/8t), 16 GB RAM, NVIDIA GTX 1650 SUPER 4 GB (sm_75, ~3.4–3.55 GB free at idle), Python 3.12.10.
 
+Run from the project directory (`showcase/map-anything/`):
+
 ```powershell
-# project dir
-New-Item -ItemType Directory -Force D:\UNI\THESIS\showcase\map-anything
-Set-Location D:\UNI\THESIS\showcase\map-anything
 git clone --depth 1 https://github.com/facebookresearch/map-anything.git repo
 # repo HEAD: b9e220cd778b8559e8a868a553bc6890e684ae94
 
-# own venv (never touched D:\UNI\THESIS\obj3d-agents\.venv)
+# own venv (never touched the sibling obj3d-agents/.venv)
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install torch==2.9.1 torchvision --index-url https://download.pytorch.org/whl/cu126
 .\.venv\Scripts\python.exe -m pip install -e .\repo
@@ -73,15 +72,17 @@ Resulting packages: mapanything 1.1.4 (editable), uniception 0.1.7, huggingface_
 Weights were downloaded directly into the project dir (not the global HF cache):
 
 ```powershell
-New-Item -ItemType Directory -Force D:\UNI\THESIS\showcase\map-anything\weights
-curl.exe -L -sS -o D:\UNI\THESIS\showcase\map-anything\weights\config.json https://huggingface.co/facebook/map-anything-apache/resolve/00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a/config.json
-curl.exe -L -sS -o D:\UNI\THESIS\showcase\map-anything\weights\README.md https://huggingface.co/facebook/map-anything-apache/resolve/00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a/README.md
-curl.exe -L -C - --retry 5 --retry-delay 5 -o D:\UNI\THESIS\showcase\map-anything\weights\model.safetensors https://huggingface.co/facebook/map-anything-apache/resolve/00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a/model.safetensors
+# from the project directory (showcase/map-anything)
+New-Item -ItemType Directory -Force .\weights
+$base = "https://huggingface.co/facebook/map-anything-apache/resolve/00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a"
+curl.exe -L -sS -o .\weights\config.json "$base/config.json"
+curl.exe -L -sS -o .\weights\README.md "$base/README.md"
+curl.exe -L -C - --retry 5 --retry-delay 5 -o .\weights\model.safetensors "$base/model.safetensors"
 # completed size 4,914,062,480 B (~9–10 MB/s)
 ```
 
 Install notes:
-- Free disk before download: ~801.7 GB on D:. Download 4.9 GB < 5 GB limit; never exceeded 5 GB per file.
+- Free disk before download: ~801.7 GB. Download 4.9 GB < 5 GB limit; never exceeded 5 GB per file.
 - A pip invocation initially replaced cu126 torch with PyPI torch 2.16.0; it was restored before any inference (`torch.cuda.is_available() == True`).
 - An early direct `MapAnything(**config)` call omitted `torch_hub_pretrained=False`, so upstream began downloading `dinov2_vitg14_pretrain.pth` (~3.2 GB partial); it was killed, the partial removed, and the constructor fixed to match `from_pretrained`'s `_from_pretrained` behavior. Final runs read weights only from `weights/model.safetensors`.
 - `XFORMERS_DISABLED=1` was set, so PyTorch SDPA/eager attention paths were used. `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` produced `UserWarning: expandable_segments not supported on this platform` and deprecation warnings; it had no measurable effect.
@@ -110,9 +111,11 @@ Chronological evidence (logs preserved in `outputs/logs_archive/`):
 
 No CUDA OOM occurred with the hybrid fp32-heads configuration; earlier attempts failed on dtype/NaN, not OOM. Attempts A–D are also recorded in `results.json → failed_attempts`.
 
+**Record hygiene:** `outputs/<tag>/runtime.json` (and `views_meta.json` / `export/export_stats.json`) are strict JSON. Non-finite floats (for example `std` of single-element tensors such as `metric_scaling_factor` or camera translations) were rewritten as `null`; the NaN counts used as failure evidence remain integer fields in `raw_output_stats` and in `results.json`. `scripts/run_inference.py` and `scripts/postprocess_from_raw.py` now sanitize and write with `allow_nan=False`. Separately, the logs published under `site/evidence/logs/` are path-redacted copies (`<project>`, `<thesis>`, `<user>`, and `<path>` for residual truncated path fragments) of the unmodified logs kept locally in `outputs/logs_archive/`; `results.json` tracebacks are redacted the same way.
+
 ## 5. Exact commands that produced the results
 
-Run from `D:\UNI\THESIS\showcase\map-anything` using `.\.venv\Scripts\python.exe` (PowerShell). `--inputs masked` multiplies each chosen PNG by its dataset mask and writes masked copies to `work/inputs/templeRing_masked/`.
+Run from the project directory (`showcase/map-anything/`) using `.\.venv\Scripts\python.exe` (PowerShell). `--inputs masked` multiplies each chosen PNG by its dataset mask and writes masked copies to `work/inputs/templeRing_masked/`. By default the scripts read the read-only scene data from the sibling `../../obj3d-agents/output/scenes/`; set `OBJ3D_SCENES_DIR` to override that root.
 
 ```powershell
 # Primary: 2 views, native 518 mapping -> 518x392, hybrid fp32 heads
@@ -188,4 +191,4 @@ Why the baseline web copy is vertex-colored: per `showcase/_shared/README.md` an
 - `outputs/<tag>/` for five tags (`templeRing_2v518_fp16`, `templeRing_2v518_hybrid`, `templeRing_2v518_hybrid_h32`, `templeRing_4v392_arc_hybrid_h32`, `templeRing_4v392_hybrid_h32`), each with `runtime.json`, `run.log` and/or `raw_forward.pt`; successful runs also have `raw/*.npz`, `view_png/`, `depth_png/`, `export/*.glb`, `export/*.ply`, `export/export_stats.json`; plus `outputs/logs_archive/`.
 - `work/` scratch/evidence: failed-run and successful-run logs, masked inputs, viewer test HTML/PNGs, local site screenshots.
 - Site assets: `site/model-viewer.min.js`, `site/index.html`, `site/assets/*.glb`, `site/assets/mapanything_templeRing_2v518_points.ply`, `site/assets/depth/*.png`.
-- Published alongside the site in the same GitHub repo (inside `site/`): `README.md`, `results.json`, `scripts/*.py`, and `evidence/logs/run_*.log` (exact failure/run logs, ~100 KB). Raw `.npz` predictions, `raw_forward.pt`, weights and input frames are not published in the repo.
+- Published alongside the site in the same GitHub repo (inside `site/`): `README.md`, `results.json`, `scripts/*.py`, and `evidence/logs/run_*.log` (~100 KB; path-redacted copies of the exact failure/run logs — local absolute paths replaced by `<project>`, `<thesis>`, `<user>`, `<path>`). Published docs/scripts/results use repo-relative paths only; raw `.npz` predictions, `raw_forward.pt`, weights and input frames are not published in the repo.

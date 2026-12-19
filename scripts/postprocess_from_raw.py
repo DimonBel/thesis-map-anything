@@ -9,9 +9,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENES = Path(r"D:\UNI\THESIS\obj3d-agents\output\scenes")
 sys.path.insert(0, str(ROOT / "scripts"))
-from run_inference import make_masked_inputs, colorize_depth  # noqa: E402
+from run_inference import SCENES, make_masked_inputs, colorize_depth, json_safe  # noqa: E402
 
 
 def main():
@@ -100,7 +99,7 @@ def main():
         })
         print(vi, stem, "valid", int(valid.sum()), "/", int(mask.size), "depth_med", views_meta[-1]["depth_z_valid_median"])
 
-    (out_dir / "views_meta.json").write_text(json.dumps(views_meta, indent=2), encoding="utf-8")
+    (out_dir / "views_meta.json").write_text(json.dumps(json_safe(views_meta), indent=2, allow_nan=False), encoding="utf-8")
     rp = out_dir / "runtime.json"
     if rp.exists():
         rt = json.loads(rp.read_text(encoding="utf-8"))
@@ -108,7 +107,7 @@ def main():
         rt["status"] = "ok"
         rt["postprocess_note"] = "postprocessed offline from raw_forward.pt with postprocess_from_raw.py (same args as inference) after fixing a PNG colorize bug in the saving code"
         rt["postprocess_finished_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
-        rp.write_text(json.dumps(rt, indent=2), encoding="utf-8")
+        rp.write_text(json.dumps(json_safe(rt), indent=2, allow_nan=False), encoding="utf-8")
     print("wrote", out_dir)
 
 

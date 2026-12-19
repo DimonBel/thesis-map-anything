@@ -1,5 +1,7 @@
 """Assemble results.json from measured runtime/export JSON files and archived logs."""
 import json
+import math
+import re
 import time
 from pathlib import Path
 
@@ -9,6 +11,28 @@ OUT = ROOT / "outputs"
 
 def load(tag, name):
     return json.loads((OUT / tag / name).read_text(encoding="utf-8"))
+
+
+def redact_text(s):
+    """Replace local absolute paths with portable placeholders for published JSON."""
+    s = re.sub(r"[A-Za-z]:\\[^\s\"']*?\\showcase\\map-anything\\", "<project>\\\\", s)
+    s = re.sub(r"[A-Za-z]:\\[^\s\"']*?\\obj3d-agents\\", "<thesis>\\\\obj3d-agents\\\\", s)
+    s = re.sub(r"[A-Za-z]:\\[^\s\"']*", "<path>", s)
+    s = re.sub(r"/(?:Users|home)/[^/\s\"']+", "<user>", s)
+    return s
+
+
+def json_safe(obj):
+    """Recursively replace non-finite floats with None and redact local paths -> strict, publishable JSON."""
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    if isinstance(obj, str):
+        return redact_text(obj)
+    if isinstance(obj, dict):
+        return {str(k): json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [json_safe(v) for v in obj]
+    return obj
 
 
 def compact_run(tag, role, outcome, notes):
@@ -112,7 +136,7 @@ def main():
             "name": "Meta MapAnything thesis showcase",
             "site_url": "https://dimonbel.github.io/thesis-map-anything/",
             "repo_url": "https://github.com/DimonBel/thesis-map-anything",
-            "project_dir": str(ROOT),
+            "project_dir": "showcase/map-anything/ (published site under site/)",
             "primary_result": "templeRing_2v518_hybrid_h32",
             "second_scene_attempted": False,
         },
@@ -149,7 +173,7 @@ def main():
         },
         "data": {
             "scene": "templeRing (Tanks and Temples)",
-            "source_dir": "D:\\UNI\\THESIS\\obj3d-agents\\output\\scenes\\templeRing (read-only)",
+            "source_dir": "obj3d-agents/output/scenes/templeRing (read-only external thesis data, sibling of showcase/; override root with OBJ3D_SCENES_DIR)",
             "available_frames": 47,
             "frame_size": [640, 480],
             "masks": "dataset object masks (255 = object) applied as background=black before inference",
@@ -162,7 +186,7 @@ def main():
             "name": "obj3d photogrammetry pipeline (pre-existing thesis baseline)",
             "scene": "templeRing",
             "views_used": 47,
-            "web_glb": "showcase/_shared/baseline/templeRing.glb (copied to site/assets/baseline_templeRing.glb)",
+            "web_glb": "_shared/baseline/templeRing.glb (shared showcase asset, copied to site/assets/baseline_templeRing.glb)",
             "web_glb_bytes": 1952752,
             "web_glb_faces": 64979,
             "web_glb_vertices": 32551,
@@ -171,11 +195,17 @@ def main():
             "source_object_display_glb_faces": 819427,
             "source_object_display_glb_vertices": 2458281,
             "pipeline_stage_stats_from_scene_stats_json": {
+                "provenance": "pre-existing obj3d pipeline outputs read-only; not re-measured in the MapAnything run",
                 "cameras": {"runtime_s": 102.778, "peak_rss_mb": 612.2, "peak_vram_mb": 409.0},
                 "reconstruct_photogrammetry": {"runtime_s": 220.836, "peak_rss_mb": 741.6, "peak_vram_mb": 609.0},
                 "export": {"runtime_s": 374.447, "peak_rss_mb": 8219.1, "peak_vram_mb": 650.0},
             },
             "comparison_type": "visual + operational only; no ground-truth alignment / Chamfer / F-score / pose error computed",
+        },
+        "record_hygiene": {
+            "strict_json": "outputs/*/runtime.json, views_meta.json and export_stats.json are strict JSON; non-finite floats (e.g. std of single-element tensors) are null, NaN counts are kept as integer fields; run_inference.py/postprocess_from_raw.py now write strict JSON.",
+            "published_logs": "evidence/logs/*.log in the site repo are path-redacted copies of outputs/logs_archive/*.log (local absolute paths replaced by <project>, <thesis>, <user>, <path>); unmodified logs remain local.",
+            "published_paths": "published README/site/results use repo-relative paths only; raw predictions, raw_forward.pt, weights and masked input frames are not in the site repo.",
         },
         "site_assets": {
             "model_viewer": "model-viewer.min.js (copied unmodified from showcase/_shared, 955,556 B)",
@@ -197,9 +227,11 @@ def main():
             "No quantitative accuracy or metric-scale validation; visual comparison only. Baseline web GLB is a web-optimized 65k-face derivative of the 47-view source mesh.",
             "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True is unsupported on Windows (warning) and offered no benefit.",
             "Only templeRing was run; raw input photos and raw checkpoint tensors are not published on the site.",
+            "runtime.json records were rewritten as strict JSON after the runs (non-finite floats -> null, integer NaN counts retained); log/record meaning unchanged.",
         ],
     }
-    (ROOT / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    # Published results must not expose local absolute paths (also applies to traceback strings).
+    (ROOT / "results.json").write_text(json.dumps(json_safe(results), indent=2, allow_nan=False), encoding="utf-8")
     print("wrote", ROOT / "results.json")
 
 

@@ -70,9 +70,10 @@
   .viewer-lg{height:560px}
   .viewer-md{height:420px}
   .viewer-sm{height:360px}
-  .viewer-wrap{position:relative}
-  .viewer-hint{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:#dbe6f5;background:rgba(8,12,20,.66);border:1px solid var(--line);padding:3px 9px;border-radius:999px;pointer-events:none}
-  .badge{position:absolute;left:12px;top:12px;font:700 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:7px;background:rgba(8,12,20,.72);border:1px solid var(--line);color:var(--accent2);pointer-events:none}
+  .viewer-wrap{position:relative;isolation:isolate;border-radius:14px}
+  .viewer-wrap model-viewer{position:relative;z-index:0}
+  .viewer-hint{position:absolute;z-index:5;right:12px;bottom:10px;max-width:calc(100% - 24px);font-size:11.5px;color:#dbe6f5;background:rgba(8,12,20,.66);border:1px solid var(--line);padding:3px 9px;border-radius:999px;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge{position:absolute;z-index:6;left:12px;top:12px;max-width:calc(100% - 24px);font:700 11px/1.35 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:7px;background:rgba(8,12,20,.82);border:1px solid var(--line);color:var(--accent2);pointer-events:none}
   .badge.amber{color:var(--accent)}
   .badge.good{color:var(--good)}
   /* primary layout */
@@ -209,23 +210,25 @@
       <p>Per view: Z-depth, depth along ray, intrinsics, OpenCV cam-to-world pose, confidence and a validity mask. For the web we exported colored PLY point clouds and per-view pixel-grid vertex-colored mesh GLBs following the upstream demo’s export path.</p>
     </div>
   </div>
-  <div class="callout"><b>Scope of this page.</b> All numbers below are measured in this local run (19 Dec 2026) on the Apache 2.0 checkpoint (HF revision <code>00f9c245…</code>, 4.91 GB F32 safetensors). No cloud inference, no image uploads, and no raw input photos are published here — only derived depth maps and reconstructed 3D assets.</div>
+  <div class="callout"><b>Scope of this page.</b> MapAnything numbers below (inference time, memory, mesh counts, file sizes) were measured in this local run (19 Dec 2026) on the Apache 2.0 checkpoint (HF revision <code>00f9c245…</code>, 4.91 GB F32 safetensors). Baseline sizes and pipeline stage timings are copied read-only from the pre-existing thesis pipeline outputs (<code>stats.json</code>, shared <code>baseline.json</code>) and were not re-measured here. No cloud inference and no image uploads; only derived depth maps, reconstructed assets, docs, scripts and logs are published — no raw input photos or weights.</div>
 </section>
 
 <section id="result">
   <h2><span class="num">02</span>Primary result — templeRing, 2 views at native 518</h2>
   <p class="sub">The cleanest result from our runs: frames 1 and 13 of the 47-frame ring (indices 0 and 12), background masked, native <code>longest_side=518</code> mapping → <b>518 × 392</b> input. Drag to orbit; this is per-view geometry, not a fused closed mesh.</p>
   <div class="primary">
-    <div class="card viewer-wrap" style="padding:12px">
-      <span class="badge good">MapAnything · Apache 2.0 · 2 views @ 518×392</span>
-      <model-viewer class="viewer-lg"
-        src="./assets/mapanything_templeRing_2v518.glb"
-        camera-controls touch-action="pan-y"
-        camera-orbit="0deg 72deg auto"
-        interaction-prompt="none" shadow-intensity="0" exposure="1.05"
-        alt="MapAnything reconstruction of the templeRing model from two masked views, showing a pale sandstone temple front in 3D">
-      </model-viewer>
-      <div class="viewer-hint">drag to orbit · scroll / pinch to zoom</div>
+    <div class="card" style="padding:12px">
+      <div class="viewer-wrap">
+        <span class="badge good">MapAnything · Apache 2.0 · 2 views @ 518×392</span>
+        <model-viewer class="viewer-lg"
+          src="./assets/mapanything_templeRing_2v518.glb"
+          camera-controls touch-action="pan-y"
+          camera-orbit="0deg 72deg auto"
+          interaction-prompt="none" shadow-intensity="0" exposure="1.05"
+          alt="MapAnything reconstruction of the templeRing model from two masked views, showing a pale sandstone temple front in 3D">
+        </model-viewer>
+        <div class="viewer-hint">drag to orbit · scroll / pinch to zoom</div>
+      </div>
       <div class="dl">
         <a href="./assets/mapanything_templeRing_2v518.glb" download>⬇ GLB · 5.80 MB</a>
         <a href="./assets/mapanything_templeRing_2v518_points.ply" download>⬇ colored PLY · 1.81 MB</a>
@@ -292,8 +295,8 @@
   <p class="sub">To fit the 4 GB card we lowered the input long side to 392 px (→ 392 × 294) and fed four frames. Both runs produced finite, valid outputs and completed normally, but <b>neither is a clean fused object</b>. They are shown because the difference between them is informative about view spacing without global alignment.</p>
   <div class="grid g2">
     <div class="card">
-      <span class="badge amber" style="position:static;display:inline-block;margin-bottom:8px">4 views · ~90° arc · frames 1, 5, 9, 13</span>
       <div class="viewer-wrap">
+        <span class="badge amber">4 views · ~90° arc · frames 1, 5, 9, 13</span>
         <model-viewer class="viewer-md"
           src="./assets/mapanything_templeRing_4v392_arc.glb"
           camera-controls touch-action="pan-y"
@@ -304,11 +307,11 @@
       </div>
       <h3 style="margin-top:12px">Coherent footprint, overlapping sheets</h3>
       <p>Adjacent views overlap enough to sit in one rough block (bbox extent 6.7 × 5.0 × 5.9 model units), but neighboring surfaces do not fuse: stacked sheets and black streaks from masked/background pixels remain. GLB <b>5.84 MB</b> · 114,370 verts / 219,502 tris · 114,697 valid points.</p>
-      <p style="margin-top:8px;color:var(--muted)">Inference 22.6 s · total 100.8 s (model load 73.4 s) · peak RAM 7,492 MB · torch reserved 3,106 MiB · sampled device peak +3,188 MiB over idle. Model load was faster here simply because the OS file cache was warm.</p>
+      <p style="margin-top:8px;color:var(--muted)">Inference 22.6 s · total 100.8 s (model load 73.4 s) · peak RAM 7,492 MB · torch reserved 3,106 MiB · sampled device peak +3,177 MiB over idle (370 MiB run-start; peak total 3,547 MiB) and +3,188 MiB over the 359 MiB sampled minimum. Model load was faster here simply because the OS file cache was warm.</p>
     </div>
     <div class="card">
-      <span class="badge amber" style="position:static;display:inline-block;margin-bottom:8px">4 views · 90° apart · frames 1, 13, 25, 37</span>
       <div class="viewer-wrap">
+        <span class="badge amber">4 views · 90° apart · frames 1, 13, 25, 37</span>
         <model-viewer class="viewer-md"
           src="./assets/mapanything_templeRing_4v392.glb"
           camera-controls touch-action="pan-y"
@@ -320,7 +323,7 @@
       </div>
       <h3 style="margin-top:12px">Four disconnected shells</h3>
       <p>With ~90° between views there is too little overlap: the model outputs four partial shells that <b>do not align</b> into one object. Their bounding box stretches to 7.7 × 6.5 × 11.2 units (depth almost double the 2-view result). GLB <b>5.94 MB</b> · 116,133 verts / 223,376 tris · 116,541 valid points.</p>
-      <p style="margin-top:8px;color:var(--muted)">Inference 41.8 s · total 136.9 s (model load 84.0 s) · peak RAM 5,339 MB · torch reserved 3,106 MiB · sampled device peak +3,196 MiB over idle.</p>
+      <p style="margin-top:8px;color:var(--muted)">Inference 41.8 s · total 136.9 s (model load 84.0 s) · peak RAM 5,339 MB · torch reserved 3,106 MiB · sampled device peak +3,196 MiB over idle (381 MiB run-start; peak total 3,577 MiB) and +3,227 MiB over the 350 MiB sampled minimum.</p>
     </div>
   </div>
   <div class="callout bad"><b>Reading the two cards above:</b> the model is not doing bundle adjustment or TSDF fusion. Each view contributes a pixel-grid mesh in the predicted world frame, so sparse non-overlapping views show up as separate shells and overlapping views show up as stacked sheets. More views at native 518, or pose/calibration inputs, were not run here — see the gaps section.</div>
