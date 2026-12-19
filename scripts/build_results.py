@@ -1,0 +1,207 @@
+"""Assemble results.json from measured runtime/export JSON files and archived logs."""
+import json
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "outputs"
+
+
+def load(tag, name):
+    return json.loads((OUT / tag / name).read_text(encoding="utf-8"))
+
+
+def compact_run(tag, role, outcome, notes):
+    rt = load(tag, "runtime.json")
+    ex = load(tag, "export/export_stats.json")
+    keep_rt = [
+        "args", "status", "started_at", "finished_at", "postprocess_finished_at", "input_resolution_hw",
+        "num_views", "input_files", "model_load_s", "inference_s", "runtime_total_s",
+        "ram_before_infer_ws_mb", "ram_peak_ws_mb", "vram_weights_torch_mib",
+        "vram_torch_max_allocated_mib", "vram_torch_max_reserved_mib",
+        "gpu_used_baseline_mib", "gpu_used_min_mib_sampled", "gpu_used_after_mib",
+        "gpu_total_used_peak_mib_sampled", "gpu_total_used_peak_delta_over_baseline_mib",
+        "gpu_total_used_peak_delta_over_min_mib", "checkpoint_keys", "fp32_keys", "fp16_keys",
+        "fp32_heads", "alias_keys", "unmapped_missing_keys", "input_resolution_hw", "views",
+        "errors", "postprocess_note",
+    ]
+    run = {
+        "tag": tag,
+        "role": role,
+        "outcome": outcome,
+        "notes": notes,
+        "runtime": {k: rt.get(k) for k in keep_rt if k in rt},
+        "raw_output_nan_counts": [
+            {"view": i, "depth_along_ray_nan": s.get("depth_along_ray", {}).get("nan"), "depth_along_ray_numel": None,
+             "conf_nan": s.get("conf", {}).get("nan"), "pts3d_nan": s.get("pts3d", {}).get("nan")}
+            for i, s in enumerate(rt.get("raw_output_stats", []))
+        ],
+        "export": {k: ex[k] for k in ex if k not in ("glb", "ply")},
+    }
+    return run
+
+
+def main():
+    runs = [
+        compact_run(
+            "templeRing_2v518_hybrid_h32", "primary", "ok",
+            "2 views (indices 0,12; frames 1,13), masked inputs, 518x392 native mapping, hybrid fp16 backbone + fp32 geom encoders + fp32 heads. "
+            "All raw outputs finite; GPU forward 33.8 s. Saving crashed on a PNG colorize indexing bug after raw_forward.pt was written; "
+            "per-view npz/depth PNGs were produced offline from raw_forward.pt via postprocess_from_raw.py with identical postprocessing args. "
+            "runtime.errors still records the original saving TypeError; runtime.status was updated to ok after offline postprocessing.",
+        ),
+        compact_run(
+            "templeRing_4v392_arc_hybrid_h32", "variant_arc_4v392", "ok",
+            "4 views (indices 0,4,8,12; frames 1,5,9,13) spanning a ~90 degree arc, 392x294 reduced input, hybrid fp32-heads config. "
+            "Finite outputs, completed end-to-end. Result is one rough block with stacked overlapping per-view sheets and black streak artifacts; not fused.",
+        ),
+        compact_run(
+            "templeRing_4v392_hybrid_h32", "variant_90deg_4v392", "ok",
+            "4 views (indices 0,12,24,36; frames 1,13,25,37) ~90 degrees apart, 392x294 reduced input, hybrid fp32-heads config. "
+            "Finite outputs, completed end-to-end. Result is four disconnected partial shells that do not align into one object because adjacent views barely overlap.",
+        ),
+    ]
+
+    failed = [
+        {
+            "tag": "templeRing_2v518_fp16 (attempt A: all-fp16 weights, no input casting)",
+            "outcome": "failed_dtype_mismatch",
+            "log": "outputs/logs_archive/run_templeRing_2v518_fp16.log",
+            "error": "RuntimeError: mat1 and mat2 must have the same dtype, but got Float and Half",
+            "where": "cam_trans_encoder/global_rep_encoder -> F.linear during _encode_and_fuse_geometric_inputs (upstream disables autocast there)",
+            "runtime_s": 202.7, "ram_peak_ws_mb": 7055.0, "gpu_total_used_peak_mib": 3875,
+            "note": "runtime.json with tag templeRing_2v518_fp16 was later overwritten by attempt C; this attempt's evidence is the log.",
+        },
+        {
+            "tag": "templeRing_2v518_fp16 (attempt B: all-fp16 weights + forward pre-hooks casting all module inputs to fp16)",
+            "outcome": "failed_dtype_mismatch",
+            "log": "outputs/logs_archive/run_templeRing_2v518_fp16_b.log",
+            "error": "RuntimeError: expected scalar type Half but found Float",
+            "where": "convert_ray_dirs_depth_along_ray_pose_trans_quats_to_pointmap: einsum(pose_mat fp32 from torch.eye, pts3d_homo fp16)",
+            "runtime_s": 221.9, "ram_peak_ws_mb": 5663.5, "gpu_total_used_peak_mib": 3477,
+            "note": "Evidence is the log; runtime.json overwritten by attempt C.",
+        },
+        {
+            "tag": "templeRing_2v518_fp16 (attempt C: all-fp16 weights + hooks + in-memory dtype patches)",
+            "outcome": "failed_nan_outputs",
+            "log": "outputs/logs_archive/run_templeRing_2v518_fp16_d.log",
+            "runtime_json": "outputs/templeRing_2v518_fp16/runtime.json",
+            "error": "No exception in forward, but every dense output was NaN; postprocess intrinsics solve hit singular matrix, fallback produced no valid pixels.",
+            "nan_depth_values_per_view": 203056, "pixels_per_view": 203056,
+            "inference_s": 45.3, "runtime_total_s": 206.4, "ram_peak_ws_mb": 5335.2,
+            "vram_torch_max_allocated_mib": 2742.6, "vram_torch_max_reserved_mib": 3004.0,
+            "note": "Stored runtime.json says status=ok because no exception escaped, but views have 0 valid pixels and raw_output_stats show all NaN. Attempts A/B share the same tag and overwrote each other; logs retained.",
+        },
+        {
+            "tag": "templeRing_2v518_hybrid (attempt D: fp16 DINOv2+info-sharing, fp32 geometric encoders, fp16 dense/pose/scale heads)",
+            "outcome": "failed_nan_dense_outputs",
+            "log": "outputs/logs_archive/run_templeRing_2v518_hybrid.log",
+            "runtime_json": "outputs/templeRing_2v518_hybrid/runtime.json",
+            "error": "Dense outputs (ray_directions, depth_along_ray, conf, non_ambiguous_mask_logits, pts3d) all NaN; cam_trans and cam_quats finite.",
+            "nan_depth_values_per_view": 203056, "pixels_per_view": 203056,
+            "inference_s": 26.7, "runtime_total_s": 193.1, "ram_peak_ws_mb": 4870.4,
+            "vram_torch_max_allocated_mib": 2888.0, "vram_torch_max_reserved_mib": 3114.0,
+            "note": "Stored runtime.json says status=ok because no exception escaped, but views have 0 valid pixels. Keeping the downstream dense/pose/scale heads in fp32 fixed the NaNs (attempt E).",
+        },
+    ]
+
+    results = {
+        "schema": "map-anything-showcase/1",
+        "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "project": {
+            "name": "Meta MapAnything thesis showcase",
+            "site_url": "https://dimonbel.github.io/thesis-map-anything/",
+            "repo_url": "https://github.com/DimonBel/thesis-map-anything",
+            "project_dir": str(ROOT),
+            "primary_result": "templeRing_2v518_hybrid_h32",
+            "second_scene_attempted": False,
+        },
+        "model": {
+            "name": "MapAnything (Apache 2.0)",
+            "hf_repo": "facebook/map-anything-apache",
+            "hf_revision": "00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a",
+            "weights_file": "model.safetensors",
+            "weights_bytes": 4914062480,
+            "weights_dtype_in_hf": "F32",
+            "parameters_millions_from_meta_state_dict": 1261.87,
+            "code_repo": "https://github.com/facebookresearch/map-anything",
+            "code_commit": "b9e220cd778b8559e8a868a553bc6890e684ae94",
+            "code_version": "mapanything 1.1.4 (editable install, repo unmodified)",
+            "other_model_variant": "facebook/map-anything (CC-BY-NC 4.0) not used",
+            "paper": "https://arxiv.org/abs/2509.13414",
+            "project_page": "https://map-anything.github.io/",
+        },
+        "environment": {
+            "os": "Windows 10",
+            "cpu": "Intel Core i3-10100 (4c/8t)",
+            "ram_gb": 16,
+            "gpu": "NVIDIA GeForce GTX 1650 SUPER 4 GB (sm_75)",
+            "python": "3.12.10",
+            "venv": "showcase/map-anything/.venv (own venv; obj3d-agents venv not modified)",
+            "torch": "2.9.1+cu126",
+            "torchvision": "0.24.1+cu126",
+            "mapanything": "1.1.4",
+            "uniception": "0.1.7",
+            "huggingface_hub": "2.8.0",
+            "trimesh": "5.2.5",
+            "env_vars": {"XFORMERS_DISABLED": "1", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True (warns unsupported on Windows; no measurable effect)"},
+            "install_note": "pip install -e repo pulled torch 2.16.0 from PyPI over 2.9.1+cu126; force-reinstalled torch==2.9.1+cu126 torchvision==0.24.1+cu126 afterwards. First direct model construction omitted torch_hub_pretrained=False and began downloading dinov2_vitg14 from Torch Hub; aborted and 3.18 GB partial removed. Final runs use only the local HF safetensors.",
+        },
+        "data": {
+            "scene": "templeRing (Tanks and Temples)",
+            "source_dir": "D:\\UNI\\THESIS\\obj3d-agents\\output\\scenes\\templeRing (read-only)",
+            "available_frames": 47,
+            "frame_size": [640, 480],
+            "masks": "dataset object masks (255 = object) applied as background=black before inference",
+            "input_views_rule": "masked input frames only; no COLMAP intrinsics or poses passed; no raw photos published on the site",
+            "checkpoint_raw_files_published": False,
+        },
+        "runs": runs,
+        "failed_attempts": failed,
+        "baseline": {
+            "name": "obj3d photogrammetry pipeline (pre-existing thesis baseline)",
+            "scene": "templeRing",
+            "views_used": 47,
+            "web_glb": "showcase/_shared/baseline/templeRing.glb (copied to site/assets/baseline_templeRing.glb)",
+            "web_glb_bytes": 1952752,
+            "web_glb_faces": 64979,
+            "web_glb_vertices": 32551,
+            "web_encoding": "vertex-colour (COLOR_0), no texture (baked from source atlas by shared showcase tooling)",
+            "source_object_display_glb_bytes": 61913056,
+            "source_object_display_glb_faces": 819427,
+            "source_object_display_glb_vertices": 2458281,
+            "pipeline_stage_stats_from_scene_stats_json": {
+                "cameras": {"runtime_s": 102.778, "peak_rss_mb": 612.2, "peak_vram_mb": 409.0},
+                "reconstruct_photogrammetry": {"runtime_s": 220.836, "peak_rss_mb": 741.6, "peak_vram_mb": 609.0},
+                "export": {"runtime_s": 374.447, "peak_rss_mb": 8219.1, "peak_vram_mb": 650.0},
+            },
+            "comparison_type": "visual + operational only; no ground-truth alignment / Chamfer / F-score / pose error computed",
+        },
+        "site_assets": {
+            "model_viewer": "model-viewer.min.js (copied unmodified from showcase/_shared, 955,556 B)",
+            "glbs": {
+                "primary_2v518": "assets/mapanything_templeRing_2v518.glb",
+                "arc_4v392": "assets/mapanything_templeRing_4v392_arc.glb",
+                "90deg_4v392": "assets/mapanything_templeRing_4v392.glb",
+                "baseline": "assets/baseline_templeRing.glb",
+            },
+            "ply_primary": "assets/mapanything_templeRing_2v518_points.ply",
+            "depth_pngs": "assets/depth/*.png",
+        },
+        "caveats": [
+            "Reduced-budget settings only: 2 views at 518x392 or 4 views at 392x294; 47-view runs, native-518 multi-view, and a second scene were not attempted.",
+            "All-fp16 and fp16-heads variants produced all-NaN dense outputs; only fp16 backbone + fp32 geometric encoders + fp32 heads produced finite results.",
+            "Two upstream fp32-only assumptions patched in memory in scripts/run_inference.py; cloned repo untouched.",
+            "2-view 518 run: raw inference completed (33.8 s, 0 NaN); saving crashed on a PNG colorize bug after raw_forward.pt was saved; offline postprocess_from_raw.py produced npz/PNG outputs; error retained in runtime.json.",
+            "4-view 90-degree spacing produced disconnected shells; 4-view ~30-degree arc produced overlapping sheets and black streak artifacts; no fusion/alignment exists.",
+            "No quantitative accuracy or metric-scale validation; visual comparison only. Baseline web GLB is a web-optimized 65k-face derivative of the 47-view source mesh.",
+            "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True is unsupported on Windows (warning) and offered no benefit.",
+            "Only templeRing was run; raw input photos and raw checkpoint tensors are not published on the site.",
+        ],
+    }
+    (ROOT / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    print("wrote", ROOT / "results.json")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,719 @@
+{
+  "schema": "map-anything-showcase/1",
+  "generated_at": "2026-12-19 18:57:47",
+  "project": {
+    "name": "Meta MapAnything thesis showcase",
+    "site_url": "https://dimonbel.github.io/thesis-map-anything/",
+    "repo_url": "https://github.com/DimonBel/thesis-map-anything",
+    "project_dir": "D:\\UNI\\THESIS\\showcase\\map-anything",
+    "primary_result": "templeRing_2v518_hybrid_h32",
+    "second_scene_attempted": false
+  },
+  "model": {
+    "name": "MapAnything (Apache 2.0)",
+    "hf_repo": "facebook/map-anything-apache",
+    "hf_revision": "00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a",
+    "weights_file": "model.safetensors",
+    "weights_bytes": 4914062480,
+    "weights_dtype_in_hf": "F32",
+    "parameters_millions_from_meta_state_dict": 1261.87,
+    "code_repo": "https://github.com/facebookresearch/map-anything",
+    "code_commit": "b9e220cd778b8559e8a868a553bc6890e684ae94",
+    "code_version": "mapanything 1.1.4 (editable install, repo unmodified)",
+    "other_model_variant": "facebook/map-anything (CC-BY-NC 4.0) not used",
+    "paper": "https://arxiv.org/abs/2509.13414",
+    "project_page": "https://map-anything.github.io/"
+  },
+  "environment": {
+    "os": "Windows 10",
+    "cpu": "Intel Core i3-10100 (4c/8t)",
+    "ram_gb": 16,
+    "gpu": "NVIDIA GeForce GTX 1650 SUPER 4 GB (sm_75)",
+    "python": "3.12.10",
+    "venv": "showcase/map-anything/.venv (own venv; obj3d-agents venv not modified)",
+    "torch": "2.9.1+cu126",
+    "torchvision": "0.24.1+cu126",
+    "mapanything": "1.1.4",
+    "uniception": "0.1.7",
+    "huggingface_hub": "2.8.0",
+    "trimesh": "5.2.5",
+    "env_vars": {
+      "XFORMERS_DISABLED": "1",
+      "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True (warns unsupported on Windows; no measurable effect)"
+    },
+    "install_note": "pip install -e repo pulled torch 2.16.0 from PyPI over 2.9.1+cu126; force-reinstalled torch==2.9.1+cu126 torchvision==0.24.1+cu126 afterwards. First direct model construction omitted torch_hub_pretrained=False and began downloading dinov2_vitg14 from Torch Hub; aborted and 3.18 GB partial removed. Final runs use only the local HF safetensors."
+  },
+  "data": {
+    "scene": "templeRing (Tanks and Temples)",
+    "source_dir": "D:\\UNI\\THESIS\\obj3d-agents\\output\\scenes\\templeRing (read-only)",
+    "available_frames": 47,
+    "frame_size": [
+      640,
+      480
+    ],
+    "masks": "dataset object masks (255 = object) applied as background=black before inference",
+    "input_views_rule": "masked input frames only; no COLMAP intrinsics or poses passed; no raw photos published on the site",
+    "checkpoint_raw_files_published": false
+  },
+  "runs": [
+    {
+      "tag": "templeRing_2v518_hybrid_h32",
+      "role": "primary",
+      "outcome": "ok",
+      "notes": "2 views (indices 0,12; frames 1,13), masked inputs, 518x392 native mapping, hybrid fp16 backbone + fp32 geom encoders + fp32 heads. All raw outputs finite; GPU forward 33.8 s. Saving crashed on a PNG colorize indexing bug after raw_forward.pt was written; per-view npz/depth PNGs were produced offline from raw_forward.pt via postprocess_from_raw.py with identical postprocessing args. runtime.errors still records the original saving TypeError; runtime.status was updated to ok after offline postprocessing.",
+      "runtime": {
+        "args": {
+          "scene": "templeRing",
+          "indices": "0,12",
+          "tag": "templeRing_2v518_hybrid_h32",
+          "res": 518,
+          "dtype": "fp16",
+          "device": "cuda",
+          "inputs": "masked",
+          "amp_dtype": "fp16",
+          "apply_confidence_mask": false,
+          "fp32_heads": true,
+          "wait_gpu_free_mb": 3100,
+          "wait_gpu_timeout_s": 300
+        },
+        "status": "ok",
+        "started_at": "2026-12-19 18:34:29",
+        "finished_at": "2026-12-19 18:37:24",
+        "postprocess_finished_at": "2026-12-19 18:39:12",
+        "input_resolution_hw": [
+          392,
+          518
+        ],
+        "num_views": 2,
+        "input_files": [
+          "00_templeR0001.png",
+          "12_templeR0013.png"
+        ],
+        "model_load_s": 132.4,
+        "inference_s": 33.8,
+        "runtime_total_s": 174.7,
+        "ram_before_infer_ws_mb": 5036.0,
+        "ram_peak_ws_mb": 6905.1,
+        "vram_weights_torch_mib": 2545.0,
+        "vram_torch_max_allocated_mib": 3067.0,
+        "vram_torch_max_reserved_mib": 3240.0,
+        "gpu_used_baseline_mib": 381,
+        "gpu_used_min_mib_sampled": 381,
+        "gpu_used_after_mib": 3302,
+        "gpu_total_used_peak_mib_sampled": 3698,
+        "gpu_total_used_peak_delta_over_baseline_mib": 3317,
+        "gpu_total_used_peak_delta_over_min_mib": 3317,
+        "checkpoint_keys": 736,
+        "fp32_keys": 168,
+        "fp16_keys": 568,
+        "fp32_heads": true,
+        "alias_keys": 76,
+        "unmapped_missing_keys": [],
+        "views": [
+          {
+            "view": 0,
+            "stem": "view00_00_templeR0001",
+            "source_index": 0,
+            "source_file": "templeR0001.png",
+            "masked_pixels": 50884,
+            "valid_depth_pixels": 50884,
+            "valid_fraction": 0.2506,
+            "depth_z_valid_min": 9.414763450622559,
+            "depth_z_valid_median": 12.036592483520508,
+            "depth_z_valid_max": 13.912837028503418,
+            "conf_valid_mean": 2.8506131172180176,
+            "metric_scaling_factor": 6.473596572875977,
+            "depth_png": "depth_png/view00_00_templeR0001.png"
+          },
+          {
+            "view": 1,
+            "stem": "view01_12_templeR0013",
+            "source_index": 12,
+            "source_file": "templeR0013.png",
+            "masked_pixels": 62483,
+            "valid_depth_pixels": 62483,
+            "valid_fraction": 0.3077,
+            "depth_z_valid_min": 8.393377304077148,
+            "depth_z_valid_median": 9.584041595458984,
+            "depth_z_valid_max": 11.002034187316895,
+            "conf_valid_mean": 1.0000686645507812,
+            "metric_scaling_factor": 6.473596572875977,
+            "depth_png": "depth_png/view01_12_templeR0013.png"
+          }
+        ],
+        "errors": [
+          {
+            "type": "TypeError",
+            "message": "NumPy boolean array indexing assignment requires a 0 or 1-dimensional input, input has 2 dimensions",
+            "traceback": "Traceback (most recent call last):\n  File \"D:\\UNI\\THESIS\\showcase\\map-anything\\scripts\\run_inference.py\", line 446, in main\n    colorize_depth(depth_z, mask, out_dir / \"depth_png\" / f\"{stem}.png\")\n  File \"D:\\UNI\\THESIS\\showcase\\map-anything\\scripts\\run_inference.py\", line 110, in colorize_depth\n    vis[valid] = color[valid]\n    ~~~^^^^^^^\nTypeError: NumPy boolean array indexing assignment requires a 0 or 1-dimensional input, input has 2 dimensions\n"
+          }
+        ],
+        "postprocess_note": "postprocessed offline from raw_forward.pt with postprocess_from_raw.py (same args as inference) after fixing a PNG colorize bug in the saving code"
+      },
+      "raw_output_nan_counts": [
+        {
+          "view": 0,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        },
+        {
+          "view": 1,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        }
+      ],
+      "export": {
+        "tag": "templeRing_2v518_hybrid_h32",
+        "scene": "templeRing",
+        "views": [
+          {
+            "view": 0,
+            "raw_file": "view00_00_templeR0001.npz",
+            "valid_pixels": 50884,
+            "mesh_vertices": 50697,
+            "mesh_faces": 97928
+          },
+          {
+            "view": 1,
+            "raw_file": "view01_12_templeR0013.npz",
+            "valid_pixels": 62483,
+            "mesh_vertices": 62347,
+            "mesh_faces": 121366
+          }
+        ],
+        "total_valid_points": 113367,
+        "total_mesh_vertices": 113044,
+        "total_mesh_faces": 219294,
+        "ply_bytes": 1814115,
+        "glb_bytes": 5799216,
+        "glb_mb": 5.8,
+        "ply_mb": 1.81,
+        "bbox_min": [
+          -4.551236152648926,
+          -4.222434043884277,
+          -15.965400695800781
+        ],
+        "bbox_max": [
+          4.910679817199707,
+          2.8485329151153564,
+          -9.481932640075684
+        ],
+        "bbox_extent": [
+          9.461915969848633,
+          7.070966720581055,
+          6.483468055725098
+        ],
+        "orientation_convention": "upstream MapAnything predictions_to_glb: 180 deg rotation about X (x, -y, -z)",
+        "min_component_px": 0
+      }
+    },
+    {
+      "tag": "templeRing_4v392_arc_hybrid_h32",
+      "role": "variant_arc_4v392",
+      "outcome": "ok",
+      "notes": "4 views (indices 0,4,8,12; frames 1,5,9,13) spanning a ~90 degree arc, 392x294 reduced input, hybrid fp32-heads config. Finite outputs, completed end-to-end. Result is one rough block with stacked overlapping per-view sheets and black streak artifacts; not fused.",
+      "runtime": {
+        "args": {
+          "scene": "templeRing",
+          "indices": "0,4,8,12",
+          "tag": "templeRing_4v392_arc_hybrid_h32",
+          "res": 392,
+          "dtype": "fp16",
+          "device": "cuda",
+          "inputs": "masked",
+          "amp_dtype": "fp16",
+          "apply_confidence_mask": false,
+          "fp32_heads": true,
+          "wait_gpu_free_mb": 3100,
+          "wait_gpu_timeout_s": 180
+        },
+        "status": "ok",
+        "started_at": "2026-12-19 18:43:53",
+        "finished_at": "2026-12-19 18:45:33",
+        "input_resolution_hw": [
+          294,
+          392
+        ],
+        "num_views": 4,
+        "input_files": [
+          "00_templeR0001.png",
+          "04_templeR0005.png",
+          "08_templeR0009.png",
+          "12_templeR0013.png"
+        ],
+        "model_load_s": 73.4,
+        "inference_s": 22.6,
+        "runtime_total_s": 100.8,
+        "ram_before_infer_ws_mb": 5879.8,
+        "ram_peak_ws_mb": 7491.6,
+        "vram_weights_torch_mib": 2545.0,
+        "vram_torch_max_allocated_mib": 2937.5,
+        "vram_torch_max_reserved_mib": 3106.0,
+        "gpu_used_baseline_mib": 370,
+        "gpu_used_min_mib_sampled": 359,
+        "gpu_used_after_mib": 3347,
+        "gpu_total_used_peak_mib_sampled": 3547,
+        "gpu_total_used_peak_delta_over_baseline_mib": 3177,
+        "gpu_total_used_peak_delta_over_min_mib": 3188,
+        "checkpoint_keys": 736,
+        "fp32_keys": 168,
+        "fp16_keys": 568,
+        "fp32_heads": true,
+        "alias_keys": 76,
+        "unmapped_missing_keys": [],
+        "views": [
+          {
+            "view": 0,
+            "stem": "view00_00_templeR0001",
+            "source_index": 0,
+            "source_file": "templeR0001.png",
+            "masked_pixels": 26703,
+            "valid_depth_pixels": 26703,
+            "depth_z_valid_min": 10.007914543151855,
+            "depth_z_valid_median": 11.881591796875,
+            "depth_z_valid_max": 13.298406600952148,
+            "conf_valid_mean": 5.054468154907227,
+            "metric_scaling_factor": 6.334322452545166
+          },
+          {
+            "view": 1,
+            "stem": "view01_04_templeR0005",
+            "source_index": 4,
+            "source_file": "templeR0005.png",
+            "masked_pixels": 32504,
+            "valid_depth_pixels": 32504,
+            "depth_z_valid_min": 9.743438720703125,
+            "depth_z_valid_median": 11.30300235748291,
+            "depth_z_valid_max": 12.733538627624512,
+            "conf_valid_mean": 3.5970466136932373,
+            "metric_scaling_factor": 6.334322452545166
+          },
+          {
+            "view": 2,
+            "stem": "view02_08_templeR0009",
+            "source_index": 8,
+            "source_file": "templeR0009.png",
+            "masked_pixels": 21675,
+            "valid_depth_pixels": 21675,
+            "depth_z_valid_min": 8.74831771850586,
+            "depth_z_valid_median": 11.023704528808594,
+            "depth_z_valid_max": 12.855193138122559,
+            "conf_valid_mean": 1.0001506805419922,
+            "metric_scaling_factor": 6.334322452545166
+          },
+          {
+            "view": 3,
+            "stem": "view03_12_templeR0013",
+            "source_index": 12,
+            "source_file": "templeR0013.png",
+            "masked_pixels": 33815,
+            "valid_depth_pixels": 33815,
+            "depth_z_valid_min": 7.957605838775635,
+            "depth_z_valid_median": 9.732439994812012,
+            "depth_z_valid_max": 11.390482902526855,
+            "conf_valid_mean": 1.0001181364059448,
+            "metric_scaling_factor": 6.334322452545166
+          }
+        ],
+        "errors": []
+      },
+      "raw_output_nan_counts": [
+        {
+          "view": 0,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        },
+        {
+          "view": 1,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        },
+        {
+          "view": 2,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        },
+        {
+          "view": 3,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        }
+      ],
+      "export": {
+        "tag": "templeRing_4v392_arc_hybrid_h32",
+        "scene": "templeRing",
+        "views": [
+          {
+            "view": 0,
+            "raw_file": "view00_00_templeR0001.npz",
+            "valid_pixels": 26703,
+            "mesh_vertices": 26632,
+            "mesh_faces": 51072
+          },
+          {
+            "view": 1,
+            "raw_file": "view01_04_templeR0005.npz",
+            "valid_pixels": 32504,
+            "mesh_vertices": 32449,
+            "mesh_faces": 62224
+          },
+          {
+            "view": 2,
+            "raw_file": "view02_08_templeR0009.npz",
+            "valid_pixels": 21675,
+            "mesh_vertices": 21552,
+            "mesh_faces": 41286
+          },
+          {
+            "view": 3,
+            "raw_file": "view03_12_templeR0013.npz",
+            "valid_pixels": 33815,
+            "mesh_vertices": 33737,
+            "mesh_faces": 64920
+          }
+        ],
+        "total_valid_points": 114697,
+        "total_mesh_vertices": 114370,
+        "total_mesh_faces": 219502,
+        "ply_bytes": 1835395,
+        "glb_bytes": 5840924,
+        "glb_mb": 5.84,
+        "ply_mb": 1.84,
+        "bbox_min": [
+          -3.227681875228882,
+          -3.1081390380859375,
+          -15.6669340133667
+        ],
+        "bbox_max": [
+          3.4475340843200684,
+          1.8993773460388184,
+          -9.749672889709473
+        ],
+        "bbox_extent": [
+          6.675215721130371,
+          5.007516384124756,
+          5.917261123657227
+        ],
+        "orientation_convention": "upstream MapAnything predictions_to_glb: 180 deg rotation about X (x, -y, -z)",
+        "min_component_px": 0
+      }
+    },
+    {
+      "tag": "templeRing_4v392_hybrid_h32",
+      "role": "variant_90deg_4v392",
+      "outcome": "ok",
+      "notes": "4 views (indices 0,12,24,36; frames 1,13,25,37) ~90 degrees apart, 392x294 reduced input, hybrid fp32-heads config. Finite outputs, completed end-to-end. Result is four disconnected partial shells that do not align into one object because adjacent views barely overlap.",
+      "runtime": {
+        "args": {
+          "scene": "templeRing",
+          "indices": "0,12,24,36",
+          "tag": "templeRing_4v392_hybrid_h32",
+          "res": 392,
+          "dtype": "fp16",
+          "device": "cuda",
+          "inputs": "masked",
+          "amp_dtype": "fp16",
+          "apply_confidence_mask": false,
+          "fp32_heads": true,
+          "wait_gpu_free_mb": 3100,
+          "wait_gpu_timeout_s": 300
+        },
+        "status": "ok",
+        "started_at": "2026-12-19 18:39:24",
+        "finished_at": "2026-12-19 18:41:41",
+        "input_resolution_hw": [
+          294,
+          392
+        ],
+        "num_views": 4,
+        "input_files": [
+          "00_templeR0001.png",
+          "12_templeR0013.png",
+          "24_templeR0025.png",
+          "36_templeR0037.png"
+        ],
+        "model_load_s": 84.0,
+        "inference_s": 41.8,
+        "runtime_total_s": 136.9,
+        "ram_before_infer_ws_mb": 3882.6,
+        "ram_peak_ws_mb": 5338.6,
+        "vram_weights_torch_mib": 2545.0,
+        "vram_torch_max_allocated_mib": 2937.5,
+        "vram_torch_max_reserved_mib": 3106.0,
+        "gpu_used_baseline_mib": 381,
+        "gpu_used_min_mib_sampled": 350,
+        "gpu_used_after_mib": 3379,
+        "gpu_total_used_peak_mib_sampled": 3577,
+        "gpu_total_used_peak_delta_over_baseline_mib": 3196,
+        "gpu_total_used_peak_delta_over_min_mib": 3227,
+        "checkpoint_keys": 736,
+        "fp32_keys": 168,
+        "fp16_keys": 568,
+        "fp32_heads": true,
+        "alias_keys": 76,
+        "unmapped_missing_keys": [],
+        "views": [
+          {
+            "view": 0,
+            "stem": "view00_00_templeR0001",
+            "source_index": 0,
+            "source_file": "templeR0001.png",
+            "masked_pixels": 26879,
+            "valid_depth_pixels": 26879,
+            "depth_z_valid_min": 9.944278717041016,
+            "depth_z_valid_median": 11.814929962158203,
+            "depth_z_valid_max": 13.344745635986328,
+            "conf_valid_mean": 3.3414695262908936,
+            "metric_scaling_factor": 6.2007880210876465
+          },
+          {
+            "view": 1,
+            "stem": "view01_12_templeR0013",
+            "source_index": 12,
+            "source_file": "templeR0013.png",
+            "masked_pixels": 33794,
+            "valid_depth_pixels": 33794,
+            "depth_z_valid_min": 8.164626121520996,
+            "depth_z_valid_median": 9.50921630859375,
+            "depth_z_valid_max": 11.20133113861084,
+            "conf_valid_mean": 1.0059505701065063,
+            "metric_scaling_factor": 6.2007880210876465
+          },
+          {
+            "view": 2,
+            "stem": "view02_24_templeR0025",
+            "source_index": 24,
+            "source_file": "templeR0025.png",
+            "masked_pixels": 26569,
+            "valid_depth_pixels": 26569,
+            "depth_z_valid_min": 9.460633277893066,
+            "depth_z_valid_median": 11.370939254760742,
+            "depth_z_valid_max": 14.562687873840332,
+            "conf_valid_mean": 3.40399169921875,
+            "metric_scaling_factor": 6.2007880210876465
+          },
+          {
+            "view": 3,
+            "stem": "view03_36_templeR0037",
+            "source_index": 36,
+            "source_file": "templeR0037.png",
+            "masked_pixels": 29299,
+            "valid_depth_pixels": 29299,
+            "depth_z_valid_min": 9.265801429748535,
+            "depth_z_valid_median": 9.806169509887695,
+            "depth_z_valid_max": 12.08610725402832,
+            "conf_valid_mean": 1.0140573978424072,
+            "metric_scaling_factor": 6.2007880210876465
+          }
+        ],
+        "errors": []
+      },
+      "raw_output_nan_counts": [
+        {
+          "view": 0,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        },
+        {
+          "view": 1,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        },
+        {
+          "view": 2,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        },
+        {
+          "view": 3,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        }
+      ],
+      "export": {
+        "tag": "templeRing_4v392_hybrid_h32",
+        "scene": "templeRing",
+        "views": [
+          {
+            "view": 0,
+            "raw_file": "view00_00_templeR0001.npz",
+            "valid_pixels": 26879,
+            "mesh_vertices": 26818,
+            "mesh_faces": 51378
+          },
+          {
+            "view": 1,
+            "raw_file": "view01_12_templeR0013.npz",
+            "valid_pixels": 33794,
+            "mesh_vertices": 33714,
+            "mesh_faces": 64830
+          },
+          {
+            "view": 2,
+            "raw_file": "view02_24_templeR0025.npz",
+            "valid_pixels": 26569,
+            "mesh_vertices": 26464,
+            "mesh_faces": 50910
+          },
+          {
+            "view": 3,
+            "raw_file": "view03_36_templeR0037.npz",
+            "valid_pixels": 29299,
+            "mesh_vertices": 29137,
+            "mesh_faces": 56258
+          }
+        ],
+        "total_valid_points": 116541,
+        "total_mesh_vertices": 116133,
+        "total_mesh_faces": 223376,
+        "ply_bytes": 1864899,
+        "glb_bytes": 5936788,
+        "glb_mb": 5.94,
+        "ply_mb": 1.86,
+        "bbox_min": [
+          -4.019931793212891,
+          -3.176311492919922,
+          -15.733183860778809
+        ],
+        "bbox_max": [
+          3.6502535343170166,
+          3.3568944931030273,
+          -4.515714645385742
+        ],
+        "bbox_extent": [
+          7.670185089111328,
+          6.533205986022949,
+          11.217469215393066
+        ],
+        "orientation_convention": "upstream MapAnything predictions_to_glb: 180 deg rotation about X (x, -y, -z)",
+        "min_component_px": 0
+      }
+    }
+  ],
+  "failed_attempts": [
+    {
+      "tag": "templeRing_2v518_fp16 (attempt A: all-fp16 weights, no input casting)",
+      "outcome": "failed_dtype_mismatch",
+      "log": "outputs/logs_archive/run_templeRing_2v518_fp16.log",
+      "error": "RuntimeError: mat1 and mat2 must have the same dtype, but got Float and Half",
+      "where": "cam_trans_encoder/global_rep_encoder -> F.linear during _encode_and_fuse_geometric_inputs (upstream disables autocast there)",
+      "runtime_s": 202.7,
+      "ram_peak_ws_mb": 7055.0,
+      "gpu_total_used_peak_mib": 3875,
+      "note": "runtime.json with tag templeRing_2v518_fp16 was later overwritten by attempt C; this attempt's evidence is the log."
+    },
+    {
+      "tag": "templeRing_2v518_fp16 (attempt B: all-fp16 weights + forward pre-hooks casting all module inputs to fp16)",
+      "outcome": "failed_dtype_mismatch",
+      "log": "outputs/logs_archive/run_templeRing_2v518_fp16_b.log",
+      "error": "RuntimeError: expected scalar type Half but found Float",
+      "where": "convert_ray_dirs_depth_along_ray_pose_trans_quats_to_pointmap: einsum(pose_mat fp32 from torch.eye, pts3d_homo fp16)",
+      "runtime_s": 221.9,
+      "ram_peak_ws_mb": 5663.5,
+      "gpu_total_used_peak_mib": 3477,
+      "note": "Evidence is the log; runtime.json overwritten by attempt C."
+    },
+    {
+      "tag": "templeRing_2v518_fp16 (attempt C: all-fp16 weights + hooks + in-memory dtype patches)",
+      "outcome": "failed_nan_outputs",
+      "log": "outputs/logs_archive/run_templeRing_2v518_fp16_d.log",
+      "runtime_json": "outputs/templeRing_2v518_fp16/runtime.json",
+      "error": "No exception in forward, but every dense output was NaN; postprocess intrinsics solve hit singular matrix, fallback produced no valid pixels.",
+      "nan_depth_values_per_view": 203056,
+      "pixels_per_view": 203056,
+      "inference_s": 45.3,
+      "runtime_total_s": 206.4,
+      "ram_peak_ws_mb": 5335.2,
+      "vram_torch_max_allocated_mib": 2742.6,
+      "vram_torch_max_reserved_mib": 3004.0,
+      "note": "Stored runtime.json says status=ok because no exception escaped, but views have 0 valid pixels and raw_output_stats show all NaN. Attempts A/B share the same tag and overwrote each other; logs retained."
+    },
+    {
+      "tag": "templeRing_2v518_hybrid (attempt D: fp16 DINOv2+info-sharing, fp32 geometric encoders, fp16 dense/pose/scale heads)",
+      "outcome": "failed_nan_dense_outputs",
+      "log": "outputs/logs_archive/run_templeRing_2v518_hybrid.log",
+      "runtime_json": "outputs/templeRing_2v518_hybrid/runtime.json",
+      "error": "Dense outputs (ray_directions, depth_along_ray, conf, non_ambiguous_mask_logits, pts3d) all NaN; cam_trans and cam_quats finite.",
+      "nan_depth_values_per_view": 203056,
+      "pixels_per_view": 203056,
+      "inference_s": 26.7,
+      "runtime_total_s": 193.1,
+      "ram_peak_ws_mb": 4870.4,
+      "vram_torch_max_allocated_mib": 2888.0,
+      "vram_torch_max_reserved_mib": 3114.0,
+      "note": "Stored runtime.json says status=ok because no exception escaped, but views have 0 valid pixels. Keeping the downstream dense/pose/scale heads in fp32 fixed the NaNs (attempt E)."
+    }
+  ],
+  "baseline": {
+    "name": "obj3d photogrammetry pipeline (pre-existing thesis baseline)",
+    "scene": "templeRing",
+    "views_used": 47,
+    "web_glb": "showcase/_shared/baseline/templeRing.glb (copied to site/assets/baseline_templeRing.glb)",
+    "web_glb_bytes": 1952752,
+    "web_glb_faces": 64979,
+    "web_glb_vertices": 32551,
+    "web_encoding": "vertex-colour (COLOR_0), no texture (baked from source atlas by shared showcase tooling)",
+    "source_object_display_glb_bytes": 61913056,
+    "source_object_display_glb_faces": 819427,
+    "source_object_display_glb_vertices": 2458281,
+    "pipeline_stage_stats_from_scene_stats_json": {
+      "cameras": {
+        "runtime_s": 102.778,
+        "peak_rss_mb": 612.2,
+        "peak_vram_mb": 409.0
+      },
+      "reconstruct_photogrammetry": {
+        "runtime_s": 220.836,
+        "peak_rss_mb": 741.6,
+        "peak_vram_mb": 609.0
+      },
+      "export": {
+        "runtime_s": 374.447,
+        "peak_rss_mb": 8219.1,
+        "peak_vram_mb": 650.0
+      }
+    },
+    "comparison_type": "visual + operational only; no ground-truth alignment / Chamfer / F-score / pose error computed"
+  },
+  "site_assets": {
+    "model_viewer": "model-viewer.min.js (copied unmodified from showcase/_shared, 955,556 B)",
+    "glbs": {
+      "primary_2v518": "assets/mapanything_templeRing_2v518.glb",
+      "arc_4v392": "assets/mapanything_templeRing_4v392_arc.glb",
+      "90deg_4v392": "assets/mapanything_templeRing_4v392.glb",
+      "baseline": "assets/baseline_templeRing.glb"
+    },
+    "ply_primary": "assets/mapanything_templeRing_2v518_points.ply",
+    "depth_pngs": "assets/depth/*.png"
+  },
+  "caveats": [
+    "Reduced-budget settings only: 2 views at 518x392 or 4 views at 392x294; 47-view runs, native-518 multi-view, and a second scene were not attempted.",
+    "All-fp16 and fp16-heads variants produced all-NaN dense outputs; only fp16 backbone + fp32 geometric encoders + fp32 heads produced finite results.",
+    "Two upstream fp32-only assumptions patched in memory in scripts/run_inference.py; cloned repo untouched.",
+    "2-view 518 run: raw inference completed (33.8 s, 0 NaN); saving crashed on a PNG colorize bug after raw_forward.pt was saved; offline postprocess_from_raw.py produced npz/PNG outputs; error retained in runtime.json.",
+    "4-view 90-degree spacing produced disconnected shells; 4-view ~30-degree arc produced overlapping sheets and black streak artifacts; no fusion/alignment exists.",
+    "No quantitative accuracy or metric-scale validation; visual comparison only. Baseline web GLB is a web-optimized 65k-face derivative of the 47-view source mesh.",
+    "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True is unsupported on Windows (warning) and offered no benefit.",
+    "Only templeRing was run; raw input photos and raw checkpoint tensors are not published on the site."
+  ]
+}
