@@ -83,25 +83,38 @@ class GpuMonitor(threading.Thread):
         self.join(timeout=5)
 
 
+IMAGE_EXTS = (".png", ".jpg", ".jpeg")
+
+
+def list_scene_images(scene):
+    """Sorted input frames of a scene (PNG and JPEG both occur across thesis scenes)."""
+    src_img = SCENES / scene / "images"
+    return sorted(p for p in src_img.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTS)
+
+
 def make_masked_inputs(scene, indices, dst):
     from PIL import Image
     import numpy as np
 
-    src_img = SCENES / scene / "images"
     src_mask = SCENES / scene / "masks"
-    files = sorted(src_img.glob("*.png"))
+    files = list_scene_images(scene)
     dst.mkdir(parents=True, exist_ok=True)
     out = []
     for i in indices:
         f = files[i]
         img = np.asarray(Image.open(f).convert("RGB"), dtype=np.float32)
-        mpath = src_mask / f.name
+        # masks are PNG keyed by the frame stem (images may be .jpg or .png)
+        mpath = src_mask / (f.stem + ".png")
+        if not mpath.exists():
+            mpath = src_mask / f.name
         if mpath.exists():
             m = np.asarray(Image.open(mpath).convert("L"), dtype=np.float32) / 255.0
             if m.shape != img.shape[:2]:
                 raise ValueError(f"mask shape mismatch for {f.name}")
             img = img * m[..., None]
-        of = dst / f"{i:02d}_{f.name}"
+        else:
+            raise FileNotFoundError(f"mask not found for {f.name} in {src_mask}")
+        of = dst / f"{i:02d}_{f.stem}.png"
         Image.fromarray(img.clip(0, 255).astype(np.uint8)).save(of)
         out.append(str(of))
     return out
@@ -267,7 +280,7 @@ def main():
         # ---------------------------------------------------------------------
 
         # Inputs
-        files_all = sorted((SCENES / args.scene / "images").glob("*.png"))
+        files_all = list_scene_images(args.scene)
         idxs = result["indices"]
         if args.inputs == "masked":
             in_dir = ROOT / "work" / "inputs" / f"{args.scene}_masked"

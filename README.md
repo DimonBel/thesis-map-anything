@@ -1,10 +1,11 @@
 # Meta MapAnything on thesis scenes — showcase
 
-Local run of **Meta MapAnything** (Apache 2.0 checkpoint) on the thesis `templeRing` scene, with an honest record of what fit on the 4 GB GPU, what did not, and how it compares with the existing photogrammetry baseline.
+Local run of **Meta MapAnything** (Apache 2.0 checkpoint) on the thesis scenes: a deep-dive on `templeRing` (2-view native 518 plus two 4-view failure probes) and the same hybrid-precision **2-view recipe on eight further scenes** (`bust`, `ganesha`, `fine_dino_skull`, `fine_octopus`, `fine_plant`, `dinoRing`, `fine_fence`, `fine_flower`), with an honest record of what fit on the 4 GB GPU, what did not, and how each result compares with the existing photogrammetry baseline.
 
 - **Live site:** https://dimonbel.github.io/thesis-map-anything/
 - **Repository:** https://github.com/DimonBel/thesis-map-anything
 - **Primary result:** `templeRing_2v518_hybrid_h32` — 2 masked views, 518×392, finite outputs, 5.80 MB vertex-colored GLB.
+- **Additional scenes:** 2 opposite masked views per scene (native 518 mapping), 8 more scenes; per-scene outcomes and honest reads are in §1b and `results.json → scenes_2v518`.
 - **Machine-readable results:** [`results.json`](results.json)
 - **Everything was run locally** (no cloud inference, no image uploads). Only `showcase/map-anything/` and this repo were written; data and the `obj3d-agents` venv were read-only.
 
@@ -32,6 +33,26 @@ Local run of **Meta MapAnything** (Apache 2.0 checkpoint) on the thesis `templeR
 - **4v 90° (frames 1, 13, 25, 37):** four separate partial shells that do not align; bbox extent 7.67 × 6.53 × 11.22 units (depth nearly 2× the 2-view result). Useful negative evidence for view spacing without global alignment.
 - No quantitative accuracy (Chamfer, F-score, pose error, PSNR) was computed. **Visual similarity is not geometric accuracy.**
 
+### 1b. Additional scenes ? opposite-view 2-view runs (same hybrid recipe)
+
+Each added scene used **2 background-masked views chosen roughly opposite around the ring** from `cameras/camera_models.json` azimuths (active registered views; azimuth gaps 178.6?180.0?). Inputs use native `longest_side=518` mapping, so the shorter side depends on image aspect. Image-only mode (no cameras/depth passed), `apply_mask=True`, `mask_edges=True`, fp32 geometric encoders **and heads**. Each run completed end-to-end with finite outputs and was exported by the fixed save path ? none needed offline postprocessing. Timings include waiting for GPU/RAM contended by other workers; especially `fine_flower`'s 2,249.9 s ?model load? (3,971 MB peak) reflects a 36-minute system stall between 20:43 and 21:21 local, not model compute (its actual inference was 35.7 s).
+
+| Scene | Selected frames (sorted-image indices; azimuth gap) | Input W?H | Valid px | Mesh verts / tris (GLB) | GLB / PLY | Inference / total wall | Peak RAM / torch VRAM reserved | Honest read |
+|---|---|---|---:|---|---:|---:|---:|---|
+| `bust` | 19.jpg & 41.jpg (indices 10, 35; 179.97?) | 336?518 | 146,766 | 107,441 / 211,998 (from 289,914 tris) | 5.55 MB / 2.35 MB | 41.3 s / 376.2 s | 4,083 MB / 3,228 MiB | single-side sheets |
+| `ganesha` | IMG_20230210_154341_jpg.rf.d2e4c8534c90ef99052c4d41d9b1c0a0.jpg & IMG_20230210_154449_jpg.rf.38e93d74de03bc24857babc1bf0cb1a4.jpg (indices 1, 21; 179.97?) | 252?518 | 25,755 | 25,662 / 49,928 | 1.32 MB / 0.41 MB | 26.7 s / 537.8 s | 3,733 MB / 3,130 MiB | low-res single shell |
+| `fine_dino_skull` | 029.png & 039.png (indices 29, 39; 179.77?) | 518?518 | 91,056 | 90,753 / 175,016 | 4.64 MB / 1.46 MB | 45.1 s / 408.9 s | 5,338 MB / 3,516 MiB | single-side profile |
+| `fine_octopus` | 038.png & 045.png (indices 38, 45; 179.96?) | 518?518 | 38,635 | 38,152 / 69,230 | 1.90 MB / 0.62 MB | 38.6 s / 441.2 s | 5,977 MB / 3,516 MiB | washed-out lacy sheet |
+| `fine_plant` | 002.png & 013.png (indices 2, 13; 179.79?) | 518?518 | 105,497 | 103,860 / 186,238 | 5.15 MB / 1.69 MB | 72.3 s / 356.7 s | 5,795 MB / 3,516 MiB | single-side + inverted baseline |
+| `dinoRing` | dinoR0002.png & dinoR0025.png (indices 1, 24; 179.89?) | 518?392 | 178,586 | 109,373 / 211,999 (from 347,590 tris) | 5.61 MB / 2.86 MB | 45.6 s / 269.3 s | 5,322 MB / 3,240 MiB | washed-out single sheet |
+| `fine_fence` | 017.png & 045.png (indices 17, 45; 179.64?) | 518?518 | 83,523 | 82,296 / 148,482 | 4.09 MB / 1.34 MB | 39.8 s / 228.2 s | 6,593 MB / 3,516 MiB | bleached single sheet |
+| `fine_flower` | 030.png & 040.png (indices 30, 40; 178.64?) | 518?336 | 42,253 | 41,229 / 71,496 | 2.01 MB / 0.68 MB | 35.7 s / 2310.7 s | 3,971 MB / 3,228 MiB | single-side bouquet; degraded baseline |
+
+Source frames and original sizes: `work/scene_view_selection.json`; full per-view metrics: `results.json ? scenes_2v518` and `outputs/<scene>_2v518_hybrid_h32/runtime.json`.
+
+VRAM/GPU sampling note: other workers held the GPU during most added runs. Torch allocated/reserved values are our process; `gpu_total_used_peak_delta_over_min_mib` (sampled `nvidia-smi` total peak minus the minimum seen while our run was alive) is 3,395 (bust), 3,440 (ganesha), 3,490 (fine_dino_skull), 3,539 (fine_octopus), 3,567 (fine_plant), 3,586 (dinoRing), 3,604 (fine_fence), 3,900 (fine_flower, where the sampled minimum was 2 MiB). Run-start baselines are recorded in each `runtime.json` but often include another worker, so the sampled-min delta is the more meaningful estimate.
+
+
 ## 2. Model, weights and data
 
 - **Model:** `facebook/map-anything-apache` (Apache 2.0), HF revision `00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a`, released 20 Jan 2026 per model card.
@@ -40,9 +61,11 @@ Local run of **Meta MapAnything** (Apache 2.0 checkpoint) on the thesis `templeR
   - Code: https://github.com/facebookresearch/map-anything at commit `b9e220cd778b8559e8a868a553bc6890e684ae94` (package version 1.1.4), cloned to `repo/` and installed editable **unmodified**.
   - Model architecture per config: DINOv2 ViT-g/14 24-layer encoder (1536-d), 16-layer multi-view attention (`aat_16_layers_dinov2_vitg_init`), DPT+pose heads; 1,261.87 M parameters by meta state-dict count. The `dpt_feature_head.*` state-dict keys are aliases of `dense_head.0.*`; 76 alias keys were mapped via safetensors metadata.
   - Other variant `facebook/map-anything` is CC-BY-NC 4.0 and was not used.
-- **Data (read-only external thesis input):** `obj3d-agents/output/scenes/templeRing/` (a sibling of `showcase/` in the thesis workspace; not part of this repo). `scripts/run_inference.py` resolves that sibling root by default and accepts `OBJ3D_SCENES_DIR` to point elsewhere.
-  - 47 selected input PNGs at 640×480; matching 47 object masks (255 = object); COLMAP sparse model present but **not used** as model input.
-  - Baseline comparison: `final/object_display.glb` (61,913,056 B; 819,427 faces; 2,458,281 vertices) and its shared web copy `_shared/baseline/templeRing.glb` (1,952,752 B; 64,979 faces; 32,551 vertices; vertex-color bake, no texture, per `_shared/baseline/baseline.json`; copied into the site as `assets/baseline_templeRing.glb`).
+- **Data (read-only external thesis input):** `obj3d-agents/output/scenes/<scene>/` (a sibling of `showcase/` in the thesis workspace; not part of this repo). `scripts/run_inference.py` resolves that sibling root by default and accepts `OBJ3D_SCENES_DIR` to point elsewhere.
+  - **templeRing:** 47 selected input PNGs at 640×480; matching 47 object masks (255 = object); COLMAP sparse model present but **not used** as model input.
+    - Baseline comparison: `final/object_display.glb` (61,913,056 B; 819,427 faces; 2,458,281 vertices) and its shared web copy `_shared/baseline/templeRing.glb` (1,952,752 B; 64,979 faces; 32,551 vertices; vertex-color bake, no texture, per `_shared/baseline/baseline.json`; copied into the site as `assets/baseline_templeRing.glb`).
+  - **Additional scenes (2-view runs):** `bust` (52 JPGs, 48 registered), `ganesha` (55 JPGs), `fine_dino_skull` (66 PNGs), `fine_octopus` (51 PNGs), `fine_plant` (45 PNGs), `dinoRing` (48 PNGs), `fine_fence` (53 PNGs), `fine_flower` (60 PNGs). Masks are PNG keyed by image stem; inputs are JPG or PNG depending on scene. Two views roughly opposite around the ring were chosen from `cameras/camera_models.json` azimuths (active registered views; 178.6–180.0° gap); exact names/indices/azimuths are in `work/scene_view_selection.json` and `results.json → scenes_2v518`.
+  - Baseline web assets for the added scenes: shared `_shared/baseline/{bust,ganesha,fine_octopus,fine_plant,dinoRing}.glb`; `fine_dino_skull` reuses `showcase/triposr/site/baseline/fine_dino_skull.glb` (9,574,656 B; 154,302 faces; 236,720 verts; textured WebP); `fine_fence` and `fine_flower` were built locally in this task from the scene `final/object_display.glb` with the read-only shared tooling `build_glb.mjs` in sloppy mode (fence: 59,340 faces, 1,152,012 B; flower: 248,160 faces, 7,003,988 B) because topology-aware simplification stalled at 286k / 490k faces (17 / 31 MB).
   - Baseline stage stats from the scene's read-only `stats.json` files: cameras 102.778 s (peak RSS 612.2 MB, VRAM 409 MB), photogrammetry reconstruct 220.836 s (741.6 MB, 609 MB), export 374.447 s (8219.1 MB, 650 MB), all 47 views.
 - **Second scene (`bust`):** not attempted (time/VRAM budget; only `templeRing` was run).
 
@@ -67,7 +90,7 @@ py -3.12 -m venv .venv
 # -> 2.9.1+cu126 0.24.1+cu126 True
 ```
 
-Resulting packages: mapanything 1.1.4 (editable), uniception 0.1.7, huggingface_hub 2.8.0, safetensors 0.8.0, transformers 5.27.1 (not used directly), timm 1.0.32, trimesh 5.2.5, opencv-python-headless 4.10.0.84, rerun-sdk 0.46.1, numpy 2.5.5.
+Resulting packages: mapanything 1.1.4 (editable), uniception 0.1.7, huggingface_hub 2.8.0, safetensors 0.8.0, transformers 5.27.1 (not used directly), timm 1.0.32, trimesh 5.2.5, opencv-python-headless 4.10.0.84, rerun-sdk 0.46.1, numpy 2.5.5. For the added-scene GLB size budget, `fast-simplification 0.2.0` was installed into the project venv (`pip install fast-simplification`; used only by `scripts/export_glb.py --max-glb-mb 6.0`, not by the model).
 
 Weights were downloaded directly into the project dir (not the global HF cache):
 
@@ -147,15 +170,40 @@ Run from the project directory (`showcase/map-anything/`) using `.\.venv\Scripts
 py -3.12 .\scripts\build_results.py
 ```
 
+Additional scenes (same hybrid recipe, 2 opposite masked views, native 518 mapping; run sequentially, each waits for ≥3,050–3,450 MiB free GPU before moving the model, because other workers used the GPU concurrently):
+
+```powershell
+# bust was launched individually (frames 19.jpg & 41.jpg, sorted indices 10 & 35)
+.\.venv\Scripts\python.exe -u .\scripts\run_inference.py --scene bust --indices 10,35 `
+  --tag bust_2v518_hybrid_h32 --res 518 --inputs masked --fp32-heads `
+  --wait-gpu-free-mb 3100 --wait-gpu-timeout-s 600
+.\.venv\Scripts\python.exe .\scripts\export_glb.py --tag bust_2v518_hybrid_h32 --scene bust `
+  --name mapanything_bust_2v518 --max-glb-mb 6.0
+
+# remaining scenes (batch runner runs inference + export sequentially and records work/batch_results.json)
+.\.venv\Scripts\python.exe -u .\scripts\run_batch_scenes.py --scenes ganesha,fine_dino_skull,fine_octopus,fine_plant --min-free-mb 3050 --gpu-wait-s 900
+.\.venv\Scripts\python.exe -u .\scripts\run_batch_scenes.py --scenes dinoRing,fine_fence,fine_flower --min-free-mb 3450 --gpu-wait-s 900
+
+# site cards + results (run from project dir or py -3.12; scripts are pure stdlib)
+py -3.12 .\scripts\build_results.py
+py -3.12 .\scripts\build_site.py
+```
+
+The batch runner calls `run_inference.py` with `--indices` from `work/scene_view_selection.json` (`ganesha 1,21`; `fine_dino_skull 29,39`; `fine_octopus 38,45`; `fine_plant 2,13`; `dinoRing 1,24`; `fine_fence 17,45`; `fine_flower 30,40`) and `export_glb.py --max-glb-mb 6.0`. `run_inference.py`/`make_masked_inputs` were extended to accept PNG and JPG frames (masks are PNG keyed by stem); the save path already contained the PNG-colorize fix, so none of the added scenes needed offline postprocessing. `build_site.py` replaces the block between `<!-- SCENES_BEGIN -->` and `<!-- SCENES_END -->` in `site/index.html` with per-scene comparison cards generated from `results.json`.
+
 Failed attempts A–D used the same `run_inference.py` before the listed fixes/flags were added; their exact stdout/stderr is preserved in `outputs/logs_archive/run_templeRing_2v518_fp16.log`, `…_fp16_b.log`, `…_fp16_c.log`, `…_fp16_d.log`, `…_hybrid.log`. (Attempt C's `runtime.json` is what remains in `outputs/templeRing_2v518_fp16/`; A/B were overwritten by later runs with the same tag, so only logs remain for them.) `work/check_model.log` records the meta-init/key-mapping probe (812 state keys, 736 checkpoint keys, 76 mapped aliases, 0 unmapped, 1,261.87 M params).
 
 ## 6. Export format
 
 - Per-view world points are computed from `depth_z`, predicted `intrinsics` and `camera_poses` (same formula as upstream `depthmap_to_world_frame` / the demo) on valid masked pixels (`mask & depth_z > 0`).
 - Meshes are built with the upstream `image_mesh` idea: each valid 2×2 pixel quad → 2 triangles, vertex colors from the input pixels (0–255). All views are placed in MapAnything's predicted world frame, then transformed with `(x, -y, -z)` (upstream `predictions_to_glb`'s 180° rotation about X).
-- GLBs: one mesh node per view (`view00…`), `POSITION`, `COLOR_0` (RGBA uint8 normalized), smooth cached `NORMAL`, one white PBR material (`baseColorFactor [1,1,1,1]`, `metallicFactor 0`, `roughnessFactor 1`, `doubleSided true`). No textures, no Draco/meshopt, no simplification. GLB sizes 5.80–5.94 MB (<15 MB target).
-- PLYs: colored point clouds of all valid points (`plyfile`/`trimesh` binary PLY via `trimesh.PointCloud.export`), 1.81–1.86 MB.
-- Site assets are copies under `site/assets/`; `site/model-viewer.min.js` is an unmodified copy of `showcase/_shared/model-viewer.min.js` (955,556 B).
+- GLBs: one mesh node per view (`view00…`), `POSITION`, `COLOR_0` (RGBA uint8 normalized), smooth cached `NORMAL`, one white PBR material (`baseColorFactor [1,1,1,1]`, `metallicFactor 0`, `roughnessFactor 1`, `doubleSided true`). No textures, no Draco/meshopt.
+  - The three original templeRing runs are unsimplified (5.80–5.94 MB; 219,294–223,376 tris).
+  - Added scenes use `export_glb.py --max-glb-mb 6.0`. If the estimated GLB size (`vertices*28 + triangles*12 + ~150 KB`) exceeds 6 MB, each view mesh is quadric-decimated with `fast_simplification.simplify(agg=7.0)` to a proportional target, and colors are copied from the nearest original vertex via `scipy.spatial.cKDTree`; trimesh then recomputes smooth normals. Applied to: bust (289,914→211,998 tris, 7.59→5.55 MB), dinoRing (347,590→211,999 tris, 9.30→5.61 MB estimated/actual), and fine_flower (see §1b). PLY point clouds always keep all valid points.
+  - Unsimplified added-scene GLBs: ganesha 1.32 MB, fine_dino_skull 4.64 MB, fine_octopus 1.90 MB, fine_plant 5.15 MB, fine_fence 4.09 MB. All added-scene GLBs are ≤6 MB except the shared baseline copies used for comparison (fine_dino_skull baseline 9.57 MB).
+- PLYs: colored point clouds of all valid points (`trimesh.PointCloud.export` binary PLY), 0.41–2.86 MB per scene run.
+- Site assets are copies under `site/assets/`; `site/model-viewer.min.js` is an unmodified copy of `showcase/_shared/model-viewer.min.js` (955,556 B). New scene assets: `site/assets/mapanything_<scene>_2v518.glb`, `site/assets/baseline_<scene>.glb`, `site/assets/depth/<scene>_view{0,1}.png` (inferno depth PNGs; two per added scene).
+- Per-scene viewer camera orbits: cards use default orbits except the fine_fence and fine_flower baselines (set to `60deg 75deg auto`; the sloppy-simplified fence is edge-on at 0° and the flower cluster reads better at 60°).
 
 ## 7. Baseline comparison facts (not a benchmark)
 
@@ -171,24 +219,53 @@ Failed attempts A–D used the same `run_inference.py` before the listed fixes/f
 
 Why the baseline web copy is vertex-colored: per `showcase/_shared/README.md` and `baseline.json`, templeRing's source atlas is fragmented into per-corner patches, so the shared tooling baked texture color into linear vertex colors and simplified to 64,979 faces; high-frequency texture detail is smoothed. Numbers for the baseline web copy were taken from `_shared/baseline/baseline.json`; stage times/memory from the scene's `stats.json` files. The two methods' resource numbers are not apples-to-apples.
 
+### Baseline web assets used on the site
+
+| Scene | Baseline web GLB | Bytes | Faces | Verts | Views | Encoding | Origin |
+|---|---|---:|---:|---:|---:|---|---|
+| `templeRing` | `assets/baseline_templeRing.glb` | 1,952,752 | 64,979 | 32,551 | 47 | vertex-colour (COLOR_0), no texture | shared _shared/baseline (web-optimized copy) |
+| `bust` | `assets/baseline_bust.glb` | 2,182,604 | 60,000 | 54,537 | 47 | texture:(1024, 354) RGB | shared _shared/baseline (web-optimized copy) |
+| `ganesha` | `assets/baseline_ganesha.glb` | 3,096,844 | 59,996 | 70,850 | 55 | texture:(1024, 303) RGB | shared _shared/baseline (web-optimized copy) |
+| `fine_dino_skull` | `assets/baseline_fine_dino_skull.glb` | 9,574,656 | 154,302 | 236,720 | 66 | texture:(1024, 347) RGB (WebP baseColor) | reused showcase/triposr/site/baseline/fine_dino_skull.glb (built with shared tooling; quadric simplification stopped at 154,302 faces with target 60,000, error 0.002) |
+| `fine_octopus` | `assets/baseline_fine_octopus.glb` | 2,929,320 | 60,000 | 66,880 | 51 | texture:(1024, 351) RGB | shared _shared/baseline (web-optimized copy) |
+| `fine_plant` | `assets/baseline_fine_plant.glb` | 1,683,068 | 45,122 | 40,608 | 45 | texture:(1024, 382) RGB | shared _shared/baseline (web-optimized copy) |
+| `dinoRing` | `assets/baseline_dinoRing.glb` | 1,953,964 | 64,999 | 32,578 | 48 | vertex-colour (COLOR_0), no texture | shared _shared/baseline (web-optimized copy) |
+| `fine_fence` | `assets/baseline_fine_fence.glb` | 1,152,012 | 59,340 | 20,565 | 32 | texture (WebP baseColor, max 1024 px) | built locally from the scene final/object_display.glb with shared build_glb.mjs --faces 60000 --tex 1024 --quality 82 --sloppy 1 (topology-aware simplification stalled at 286,053 faces / 17.3 MB; sloppy mode reached 59,340 faces, 1.15 MB) |
+| `fine_flower` | `assets/baseline_fine_flower.glb` | 7,003,988 | 248,160 | 116,757 | 60 | texture (WebP baseColor, max 1024 px) | built locally from the scene final/object_display.glb with shared build_glb.mjs --faces 250000 --tex 1024 --quality 82 --sloppy 1 (topology-aware simplification stalled at 489,947 faces / 30.6 MB; sloppy 60k lost flower color, so 250k target / 7.00 MB was used; appears browner/less detailed than unsimplified baseline) |
+
+Source-object sizes for fence/flower (actual files): 143,364,100 B / 1,951,094 faces / 5,853,282 vertices and 176,012,328 B / 2,379,158 faces / 7,137,474 vertices. MapAnything 2-view GLBs and baseline GLBs are auto-framed independently in every viewer; their on-screen sizes are not comparable.
+
 ## 8. Caveats and known gaps
 
-1. **Budget-limited, not a full evaluation.** Only 2 views at native 518 or 4 views at 392×294; 47-view, native-518 multi-view, and second scenes were not attempted. No test of larger-GPU settings was possible here.
+1. **Budget-limited, not a full evaluation.** Only 2 views per scene (native 518 mapping) plus two templeRing 4-view runs at 392×294. Full-ring MapAnything runs (45–66 views), native-518 multi-view, and `templeSparse` / `dinoSparse` / `ignatius` were not attempted because of the time/GPU budget. No larger-GPU settings were tested here.
 2. **Precision hacks.** Hybrid fp16/fp32 and two in-memory upstream patches were required; pure fp16 and fp16-head variants were unusable (all-NaN dense outputs, see table). The precision split may slightly change numerics compared with upstream's all-fp32/AMP reference; no reference comparison was possible on this GPU.
-3. **Primary run saving bug.** 2v518 raw outputs were recovered offline from `raw_forward.pt`; its `runtime.json` still lists the original `TypeError` in `errors` (status updated to `ok`). The depth maps and npz files for that run come from `postprocess_from_raw.py`, not from the crashed script's save loop.
-4. **4-view outputs are not good reconstructions.** No alignment/refinement; 90° spacing gives disconnected shells, arc spacing gives stacked sheets and black streaks. The model is not a substitute for COLMAP + MVS in this low-view image-only configuration.
-5. **Inputs were masked** with dataset masks (not raw RGB frames), no calibration/pose inputs were given. Valid pixels are 18.8–30.8% per view; confidence mask off. Depth colormap PNGs are per-view normalized and absolute metric scale was not validated.
-6. **Visual comparison only.** No ground-truth geometry/scale alignment, Chamfer/F-score, camera-pose error or PSNR. The viewer auto-frames each asset, so on-screen size says nothing about metric scale. MapAnything's predicted units/scale factor are not verified against the real object.
-7. **One scene only.** `bust` (52 images) and other scenes were not run.
-8. **No raw photos or checkpoint tensors are published on the site.** Site media assets are only derived GLBs, the PLY point cloud and depth PNGs (plus the docs, scripts and failure logs listed below); weights, input frames and raw prediction tensors remain outside `site/`.
-9. `expandable_segments` is unsupported on Windows 10 in this PyTorch build (warning); xFormers was disabled.
+3. **Primary run saving bug, fixed for added scenes.** The 2v518 templeRing raw outputs were recovered offline from `raw_forward.pt`; its `runtime.json` still lists the original `TypeError` in `errors` (status updated to `ok`). All eight added scenes ran after the save fix and needed no offline recovery.
+4. **Added scenes use opposite views (~179–180° apart).** With little pixel overlap, MapAnything does not fuse the two views into a closed object. Outcomes (details per card / `scenes_2v518`):
+   - **bust:** convincing front head-and-shoulders cut-out at default orbit, but two intersecting non-fused sheets when orbited; GLB simplified 289,914→211,998 tris (7.59→5.55 MB).
+   - **ganesha:** statue occupies ~10% of each 518×252 input (25,755 valid px total); small washed-out pastel shell, spiky edges, no legible face/trunk; 1.32 MB GLB.
+   - **fine_dino_skull:** recognizable but very pale side profile; thin sheet with dark holes/jagged jaw; 4.64 MB.
+   - **fine_octopus:** about 7.2% valid pixels; near-white lacy broken silhouette with large holes, reads as a flattened sheet rather than the brown octopus; 1.90 MB.
+   - **fine_plant:** upright recognizable potted plant on its stand, pale lacy single-side surface with floating scraps; the shared baseline GLB appears upside-down (pot/stand above leaves) at the default viewer orbit; 5.15 MB.
+   - **dinoRing:** washed-out spiky white fan/shell, torn edges and floating fragments; GLB simplified 347,590→211,999 tris (9.30 MB estimated→5.61 MB).
+   - **fine_fence:** recognizable diagonal ornamental fence/pale bleached panel with stray dark ground shadows; 4.09 MB; baseline locally sloppy-simplified to 59,340 faces / 1.15 MB and shown at 60° orbit.
+   - **fine_flower:** clearly recognizable pink bouquet, thin single-side lacy sheet with specks; 2.01 MB; baseline locally sloppy-simplified to 248,160 faces / 7.00 MB, which loses most pink texture and appears brown (the 60k sloppy version lost the blossoms entirely, so 250k was used).
+5. **4-view outputs are not good reconstructions.** No alignment/refinement; 90° spacing gives disconnected shells, arc spacing gives stacked sheets and black streaks. The model is not a substitute for COLMAP + MVS in these low-view image-only configurations.
+6. **Inputs were masked** with dataset masks (not raw RGB frames), no calibration/pose inputs were given. Valid model-masked pixels range from ~7.2% (fine_octopus, 518×518) to ~42.2% overall on bust (336×518; 47.7% in view 0); confidence mask off. Depth colormap PNGs are per-view normalized and absolute metric scale was not validated. Predicted metric scaling factors for added scenes (same for both views within a run): bust 2.069, ganesha 4.931, fine_dino_skull 6.721, fine_octopus 6.261, fine_plant 1.753, dinoRing 2.280, fine_fence 1.753, fine_flower 4.061.
+7. **Visual comparison only.** No ground-truth geometry/scale alignment, Chamfer/F-score, camera-pose error or PSNR. The viewer auto-frames each asset, so on-screen size says nothing about metric scale. MapAnything's predicted units/scale factors are not verified against the real objects.
+8. **Baseline caveats.** The shared copies for bust, ganesha, fine_octopus, fine_plant and dinoRing are web-optimized derivatives (see `_shared/baseline/baseline.json`); fine_dino_skull reuses `showcase/triposr/site/baseline/fine_dino_skull.glb` (9.57 MB, 154,302 faces; quadric simplification stopped at the 0.002 error tolerance, target 60,000). fine_fence and fine_flower baselines were built in this task with read-only shared `build_glb.mjs` in sloppy mode because topology-aware simplification stalled at 286,053 / 489,947 faces (17.3 / 30.6 MB); sloppy outputs preserve silhouettes but degrade texture detail (especially flower colour). Source `object_display.glb` sizes: fine_fence 143,364,100 B / 1,951,094 faces; fine_flower 176,012,328 B / 2,379,158 faces. The fine_plant baseline's upside-down default appearance is in the shared asset, not introduced here.
+9. **Added-scene GPU/RAM contention.** Other workers used the GPU and RAM concurrently; added runs waited up to 15 minutes for free VRAM, and `fine_flower`'s 2,249.9 s “model load” was a 36-minute system stall (20:43→21:21 local) during CPU weight loading, not GPU compute (inference 35.7 s). VRAM deltas use sampled `nvidia-smi` peak over the sampled minimum; run-start baselines are also recorded. `fine_dino_skull`, `fine_octopus`, `fine_plant` and `fine_fence` reached 3,516 MiB torch reserved (3.43 GiB) on 518×518 inputs, above the earlier 3.24 GiB high-water mark.
+10. **No raw photos or checkpoint tensors are published on the site.** Site media assets are only derived GLBs, the templeRing PLY, and depth PNGs; weights, input frames, raw `.npz` predictions and `raw_forward.pt` remain local. Only the README, results, scripts and path-redacted failure logs are published alongside the site.
+11. `expandable_segments` is unsupported on Windows 10 in this PyTorch build (warning); xFormers was disabled. `fast-simplification 0.2.0` was installed into the project venv for export size budgets only.
 
 ## 9. Files created (all under `showcase/map-anything/` unless noted)
 
 - `README.md`, `results.json`, `site/` (GitHub Pages static site, own repo at `https://github.com/DimonBel/thesis-map-anything`).
-- `scripts/run_inference.py` (meta-init fp16/fp32 hybrid inference, monitoring, raw-saving, in-memory patches), `scripts/postprocess_from_raw.py`, `scripts/export_glb.py`, `scripts/build_results.py`, `scripts/check_model.py`.
-- `repo/` (shallow clone of upstream), `.venv/` (own venv), `weights/` (local HF snapshot files, 4.9 GB).
-- `outputs/<tag>/` for five tags (`templeRing_2v518_fp16`, `templeRing_2v518_hybrid`, `templeRing_2v518_hybrid_h32`, `templeRing_4v392_arc_hybrid_h32`, `templeRing_4v392_hybrid_h32`), each with `runtime.json`, `run.log` and/or `raw_forward.pt`; successful runs also have `raw/*.npz`, `view_png/`, `depth_png/`, `export/*.glb`, `export/*.ply`, `export/export_stats.json`; plus `outputs/logs_archive/`.
-- `work/` scratch/evidence: failed-run and successful-run logs, masked inputs, viewer test HTML/PNGs, local site screenshots.
-- Site assets: `site/model-viewer.min.js`, `site/index.html`, `site/assets/*.glb`, `site/assets/mapanything_templeRing_2v518_points.ply`, `site/assets/depth/*.png`.
-- Published alongside the site in the same GitHub repo (inside `site/`): `README.md`, `results.json`, `scripts/*.py`, and `evidence/logs/run_*.log` (~100 KB; path-redacted copies of the exact failure/run logs — local absolute paths replaced by `<project>`, `<thesis>`, `<user>`, `<path>`). Published docs/scripts/results use repo-relative paths only; raw `.npz` predictions, `raw_forward.pt`, weights and input frames are not published in the repo.
+- `scripts/run_inference.py` (meta-init fp16/fp32 hybrid inference, monitoring, strict-JSON raw-saving, PNG/JPG masked inputs, in-memory patches), `scripts/postprocess_from_raw.py`, `scripts/export_glb.py` (colored PLY + vertex-colored GLB; optional `--max-glb-mb` quadric simplification), `scripts/run_batch_scenes.py` (sequential 2-view batch with GPU-free wait and batch_results.json), `scripts/build_results.py`, `scripts/build_site.py` (generates the 8 per-scene comparison cards between `SCENES_BEGIN`/`SCENES_END`), `scripts/check_model.py`.
+- `repo/` (shallow clone of upstream), `.venv/` (own venv; includes `fast-simplification 0.2.0`), `weights/` (local HF snapshot files, 4.9 GB).
+- `outputs/<tag>/` for thirteen tags:
+  - templeRing (5): `templeRing_2v518_fp16`, `templeRing_2v518_hybrid` (failed precision probes), `templeRing_2v518_hybrid_h32` (primary), `templeRing_4v392_arc_hybrid_h32`, `templeRing_4v392_hybrid_h32`.
+  - added scenes (8): `<scene>_2v518_hybrid_h32` for `bust`, `ganesha`, `fine_dino_skull`, `fine_octopus`, `fine_plant`, `dinoRing`, `fine_fence`, `fine_flower`; each with `runtime.json`, `run.log`/raw `.npz`, `view_png/`, `depth_png/`, `export/*.glb`, `export/*.ply`, `export/export_stats.json`.
+  - plus `outputs/logs_archive/`.
+- `work/` scratch/evidence: run logs, `batch_priority.log`, `batch_extra.log`, `batch_results.json`, `scene_view_selection.json`, `scene_notes.json`, `baseline_meta.json`, baseline build logs/outputs, masked inputs, viewer test HTML/PNGs, local/live QA screenshots.
+- Site assets: `site/model-viewer.min.js`, `site/index.html`, 3 templeRing MapAnything GLBs file copies (primary, arc, 90°) + 8 added-scene MapAnything GLBs + 9 baseline GLBs (`assets/mapanything_*.glb`, `assets/baseline_*.glb`), `site/assets/mapanything_templeRing_2v518_points.ply`, and 26 depth PNGs under `site/assets/depth/` (10 templeRing, 2 per added scene).
+- Published alongside the site in the same GitHub repo (inside `site/`): `README.md`, `results.json`, `scripts/*.py`, and `evidence/logs/run_*.log` (8 original templeRing logs; path-redacted copies of the exact logs — local absolute paths replaced by `<project>`, `<thesis>`, `<user>`, `<path>`). Published docs/scripts/results use repo-relative paths only; raw `.npz` predictions, `raw_forward.pt`, weights, masked inputs and the added-scene run logs remain local.

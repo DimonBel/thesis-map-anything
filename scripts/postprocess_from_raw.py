@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from run_inference import SCENES, make_masked_inputs, colorize_depth, json_safe  # noqa: E402
+from run_inference import SCENES, list_scene_images, make_masked_inputs, colorize_depth, json_safe  # noqa: E402
 
 
 def main():
@@ -37,7 +37,7 @@ def main():
     (out_dir / "view_png").mkdir(exist_ok=True)
 
     idxs = [int(x) for x in args.indices.split(",") if x.strip() != ""]
-    files_all = sorted((SCENES / args.scene / "images").glob("*.png"))
+    files_all = list_scene_images(args.scene)
     if args.inputs == "masked":
         paths = make_masked_inputs(args.scene, idxs, ROOT / "work" / "inputs" / f"{args.scene}_masked")
     else:

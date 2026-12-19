@@ -1,13 +1,23 @@
 {
   "schema": "map-anything-showcase/1",
-  "generated_at": "2026-12-19 19:42:01",
+  "generated_at": "2026-12-19 21:26:31",
   "project": {
     "name": "Meta MapAnything thesis showcase",
     "site_url": "https://dimonbel.github.io/thesis-map-anything/",
     "repo_url": "https://github.com/DimonBel/thesis-map-anything",
     "project_dir": "showcase/map-anything/ (published site under site/)",
     "primary_result": "templeRing_2v518_hybrid_h32",
-    "second_scene_attempted": false
+    "second_scene_attempted": true,
+    "scenes_2v518_added": [
+      "bust",
+      "ganesha",
+      "fine_dino_skull",
+      "fine_octopus",
+      "fine_plant",
+      "dinoRing",
+      "fine_fence",
+      "fine_flower"
+    ]
   },
   "model": {
     "name": "MapAnything (Apache 2.0)",
@@ -608,8 +618,2364 @@
         "orientation_convention": "upstream MapAnything predictions_to_glb: 180 deg rotation about X (x, -y, -z)",
         "min_component_px": 0
       }
+    },
+    {
+      "tag": "bust_2v518_hybrid_h32",
+      "role": "scene_2v518",
+      "outcome": "ok",
+      "notes": "Additional scene bust: 2 opposite masked views from camera azimuths, native 518 mapping -> [518, 336], hybrid fp16 backbone + fp32 geometric encoders/heads; finite outputs, completed end-to-end. GLB simplified with fast_simplification to stay within 6 MB budget.",
+      "runtime": {
+        "args": {
+          "scene": "bust",
+          "indices": "10,35",
+          "tag": "bust_2v518_hybrid_h32",
+          "res": 518,
+          "dtype": "fp16",
+          "device": "cuda",
+          "inputs": "masked",
+          "amp_dtype": "fp16",
+          "apply_confidence_mask": false,
+          "fp32_heads": true,
+          "wait_gpu_free_mb": 3100,
+          "wait_gpu_timeout_s": 600
+        },
+        "status": "ok",
+        "started_at": "2026-12-19 19:54:33",
+        "finished_at": "2026-12-19 20:00:49",
+        "input_resolution_hw": [
+          518,
+          336
+        ],
+        "num_views": 2,
+        "input_files": [
+          "10_19.png",
+          "35_41.png"
+        ],
+        "model_load_s": 284.7,
+        "inference_s": 41.3,
+        "runtime_total_s": 376.2,
+        "ram_before_infer_ws_mb": 2385.2,
+        "ram_peak_ws_mb": 4083.4,
+        "vram_weights_torch_mib": 2545.0,
+        "vram_torch_max_allocated_mib": 2993.9,
+        "vram_torch_max_reserved_mib": 3228.0,
+        "gpu_used_baseline_mib": 3335,
+        "gpu_used_min_mib_sampled": 470,
+        "gpu_used_after_mib": 3359,
+        "gpu_total_used_peak_mib_sampled": 3865,
+        "gpu_total_used_peak_delta_over_baseline_mib": 530,
+        "gpu_total_used_peak_delta_over_min_mib": 3395,
+        "checkpoint_keys": 736,
+        "fp32_keys": 168,
+        "fp16_keys": 568,
+        "fp32_heads": true,
+        "alias_keys": 76,
+        "unmapped_missing_keys": [],
+        "views": [
+          {
+            "view": 0,
+            "stem": "view00_10_19",
+            "source_index": 10,
+            "source_file": "19.jpg",
+            "masked_pixels": 83080,
+            "valid_depth_pixels": 83080,
+            "depth_z_valid_min": 2.760408878326416,
+            "depth_z_valid_median": 3.3538436889648438,
+            "depth_z_valid_max": 3.8026251792907715,
+            "conf_valid_mean": 8.233500480651855,
+            "metric_scaling_factor": 2.069317579269409
+          },
+          {
+            "view": 1,
+            "stem": "view01_35_41",
+            "source_index": 35,
+            "source_file": "41.jpg",
+            "masked_pixels": 63686,
+            "valid_depth_pixels": 63686,
+            "depth_z_valid_min": 2.8982439041137695,
+            "depth_z_valid_median": 3.343764305114746,
+            "depth_z_valid_max": 3.996565818786621,
+            "conf_valid_mean": 1.2718627452850342,
+            "metric_scaling_factor": 2.069317579269409
+          }
+        ],
+        "errors": []
+      },
+      "raw_output_nan_counts": [
+        {
+          "view": 0,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        },
+        {
+          "view": 1,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        }
+      ],
+      "export": {
+        "tag": "bust_2v518_hybrid_h32",
+        "scene": "bust",
+        "views": [
+          {
+            "view": 0,
+            "raw_file": "view00_10_19.npz",
+            "valid_pixels": 83080,
+            "mesh_vertices": 60785,
+            "mesh_faces": 120145
+          },
+          {
+            "view": 1,
+            "raw_file": "view01_35_41.npz",
+            "valid_pixels": 63686,
+            "mesh_vertices": 46656,
+            "mesh_faces": 91853
+          }
+        ],
+        "total_valid_points": 146766,
+        "total_mesh_vertices": 107441,
+        "total_mesh_faces": 211998,
+        "original_full_mesh_vertices": 146651,
+        "original_full_mesh_faces": 289914,
+        "ply_bytes": 2348499,
+        "glb_bytes": 5554788,
+        "glb_mb": 5.55,
+        "ply_mb": 2.35,
+        "bbox_min": [
+          -0.8908581733703613,
+          -1.1645222902297974,
+          -4.350131511688232
+        ],
+        "bbox_max": [
+          0.9123755693435669,
+          0.8343812227249146,
+          -2.767526149749756
+        ],
+        "bbox_extent": [
+          1.8032337427139282,
+          1.998903512954712,
+          1.5826053619384766
+        ],
+        "orientation_convention": "upstream MapAnything predictions_to_glb: 180 deg rotation about X (x, -y, -z)",
+        "min_component_px": 0,
+        "glb_size_budget": {
+          "applied": true,
+          "max_glb_mb": 6.0,
+          "estimated_input_bytes": 7735196,
+          "original_faces": 289914,
+          "original_vertices": 146651,
+          "target_faces": 212000,
+          "ratio": 0.7313,
+          "final_faces": 211998,
+          "method": "fast_simplification.simplify (quadric, agg=7), per view; colors copied from nearest original vertex (cKDTree); smooth normals recomputed by trimesh",
+          "final_estimated_bytes": 5702324,
+          "actual_glb_bytes": 5554788
+        }
+      }
+    },
+    {
+      "tag": "ganesha_2v518_hybrid_h32",
+      "role": "scene_2v518",
+      "outcome": "ok",
+      "notes": "Additional scene ganesha: 2 opposite masked views from camera azimuths, native 518 mapping -> [518, 252], hybrid fp16 backbone + fp32 geometric encoders/heads; finite outputs, completed end-to-end.",
+      "runtime": {
+        "args": {
+          "scene": "ganesha",
+          "indices": "1,21",
+          "tag": "ganesha_2v518_hybrid_h32",
+          "res": 518,
+          "dtype": "fp16",
+          "device": "cuda",
+          "inputs": "masked",
+          "amp_dtype": "fp16",
+          "apply_confidence_mask": false,
+          "fp32_heads": true,
+          "wait_gpu_free_mb": 3050,
+          "wait_gpu_timeout_s": 900
+        },
+        "status": "ok",
+        "started_at": "2026-12-19 20:01:23",
+        "finished_at": "2026-12-19 20:10:21",
+        "input_resolution_hw": [
+          518,
+          252
+        ],
+        "num_views": 2,
+        "input_files": [
+          "01_IMG_20230210_154341_jpg.rf.d2e4c8534c90ef99052c4d41d9b1c0a0.png",
+          "21_IMG_20230210_154449_jpg.rf.38e93d74de03bc24857babc1bf0cb1a4.png"
+        ],
+        "model_load_s": 314.7,
+        "inference_s": 26.7,
+        "runtime_total_s": 537.8,
+        "ram_before_infer_ws_mb": 533.3,
+        "ram_peak_ws_mb": 3733.3,
+        "vram_weights_torch_mib": 2545.0,
+        "vram_torch_max_allocated_mib": 2884.3,
+        "vram_torch_max_reserved_mib": 3130.0,
+        "gpu_used_baseline_mib": 480,
+        "gpu_used_min_mib_sampled": 410,
+        "gpu_used_after_mib": 3245,
+        "gpu_total_used_peak_mib_sampled": 3850,
+        "gpu_total_used_peak_delta_over_baseline_mib": 3370,
+        "gpu_total_used_peak_delta_over_min_mib": 3440,
+        "checkpoint_keys": 736,
+        "fp32_keys": 168,
+        "fp16_keys": 568,
+        "fp32_heads": true,
+        "alias_keys": 76,
+        "unmapped_missing_keys": [],
+        "views": [
+          {
+            "view": 0,
+            "stem": "view00_01_IMG_20230210_154341_jpg.rf.d2e4c8534c90ef99052c4d41d9b1c0a0",
+            "source_index": 1,
+            "source_file": "IMG_20230210_154341_jpg.rf.d2e4c8534c90ef99052c4d41d9b1c0a0.jpg",
+            "masked_pixels": 11197,
+            "valid_depth_pixels": 11197,
+            "depth_z_valid_min": 7.723518371582031,
+            "depth_z_valid_median": 10.321778297424316,
+            "depth_z_valid_max": 12.851519584655762,
+            "conf_valid_mean": 10.925049781799316,
+            "metric_scaling_factor": 4.931000709533691
+          },
+          {
+            "view": 1,
+            "stem": "view01_21_IMG_20230210_154449_jpg.rf.38e93d74de03bc24857babc1bf0cb1a4",
+            "source_index": 21,
+            "source_file": "IMG_20230210_154449_jpg.rf.38e93d74de03bc24857babc1bf0cb1a4.jpg",
+            "masked_pixels": 14558,
+            "valid_depth_pixels": 14558,
+            "depth_z_valid_min": 5.344063758850098,
+            "depth_z_valid_median": 9.262340545654297,
+            "depth_z_valid_max": 10.480578422546387,
+            "conf_valid_mean": 1.9383041858673096,
+            "metric_scaling_factor": 4.931000709533691
+          }
+        ],
+        "errors": []
+      },
+      "raw_output_nan_counts": [
+        {
+          "view": 0,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        },
+        {
+          "view": 1,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        }
+      ],
+      "export": {
+        "tag": "ganesha_2v518_hybrid_h32",
+        "scene": "ganesha",
+        "views": [
+          {
+            "view": 0,
+            "raw_file": "view00_01_IMG_20230210_154341_jpg.rf.d2e4c8534c90ef99052c4d41d9b1c0a0.npz",
+            "valid_pixels": 11197,
+            "mesh_vertices": 11146,
+            "mesh_faces": 21650
+          },
+          {
+            "view": 1,
+            "raw_file": "view01_21_IMG_20230210_154449_jpg.rf.38e93d74de03bc24857babc1bf0cb1a4.npz",
+            "valid_pixels": 14558,
+            "mesh_vertices": 14516,
+            "mesh_faces": 28278
+          }
+        ],
+        "total_valid_points": 25755,
+        "total_mesh_vertices": 25662,
+        "total_mesh_faces": 49928,
+        "original_full_mesh_vertices": 25662,
+        "original_full_mesh_faces": 49928,
+        "ply_bytes": 412322,
+        "glb_bytes": 1320124,
+        "glb_mb": 1.32,
+        "ply_mb": 0.41,
+        "bbox_min": [
+          -1.5910691022872925,
+          -3.416926860809326,
+          -14.9801664352417
+        ],
+        "bbox_max": [
+          1.682898998260498,
+          1.7478561401367188,
+          -7.746475696563721
+        ],
+        "bbox_extent": [
+          3.27396821975708,
+          5.164783000946045,
+          7.2336907386779785
+        ],
+        "orientation_convention": "upstream MapAnything predictions_to_glb: 180 deg rotation about X (x, -y, -z)",
+        "min_component_px": 0,
+        "glb_size_budget": {
+          "applied": false,
+          "max_glb_mb": 0.0,
+          "estimated_input_bytes": 1467672,
+          "original_faces": 49928,
+          "original_vertices": 25662,
+          "final_estimated_bytes": 1467672,
+          "actual_glb_bytes": 1320124
+        }
+      }
+    },
+    {
+      "tag": "fine_dino_skull_2v518_hybrid_h32",
+      "role": "scene_2v518",
+      "outcome": "ok",
+      "notes": "Additional scene fine_dino_skull: 2 opposite masked views from camera azimuths, native 518 mapping -> [518, 518], hybrid fp16 backbone + fp32 geometric encoders/heads; finite outputs, completed end-to-end.",
+      "runtime": {
+        "args": {
+          "scene": "fine_dino_skull",
+          "indices": "29,39",
+          "tag": "fine_dino_skull_2v518_hybrid_h32",
+          "res": 518,
+          "dtype": "fp16",
+          "device": "cuda",
+          "inputs": "masked",
+          "amp_dtype": "fp16",
+          "apply_confidence_mask": false,
+          "fp32_heads": true,
+          "wait_gpu_free_mb": 3050,
+          "wait_gpu_timeout_s": 900
+        },
+        "status": "ok",
+        "started_at": "2026-12-19 20:10:59",
+        "finished_at": "2026-12-19 20:17:48",
+        "input_resolution_hw": [
+          518,
+          518
+        ],
+        "num_views": 2,
+        "input_files": [
+          "29_029.png",
+          "39_039.png"
+        ],
+        "model_load_s": 180.1,
+        "inference_s": 45.1,
+        "runtime_total_s": 408.9,
+        "ram_before_infer_ws_mb": 681.2,
+        "ram_peak_ws_mb": 5338.0,
+        "vram_weights_torch_mib": 2545.0,
+        "vram_torch_max_allocated_mib": 3232.4,
+        "vram_torch_max_reserved_mib": 3516.0,
+        "gpu_used_baseline_mib": 410,
+        "gpu_used_min_mib_sampled": 393,
+        "gpu_used_after_mib": 3346,
+        "gpu_total_used_peak_mib_sampled": 3883,
+        "gpu_total_used_peak_delta_over_baseline_mib": 3473,
+        "gpu_total_used_peak_delta_over_min_mib": 3490,
+        "checkpoint_keys": 736,
+        "fp32_keys": 168,
+        "fp16_keys": 568,
+        "fp32_heads": true,
+        "alias_keys": 76,
+        "unmapped_missing_keys": [],
+        "views": [
+          {
+            "view": 0,
+            "stem": "view00_29_029",
+            "source_index": 29,
+            "source_file": "029.png",
+            "masked_pixels": 48769,
+            "valid_depth_pixels": 48769,
+            "depth_z_valid_min": 9.673518180847168,
+            "depth_z_valid_median": 11.27246379852295,
+            "depth_z_valid_max": 14.285686492919922,
+            "conf_valid_mean": 3.9301464557647705,
+            "metric_scaling_factor": 6.721290588378906
+          },
+          {
+            "view": 1,
+            "stem": "view01_39_039",
+            "source_index": 39,
+            "source_file": "039.png",
+            "masked_pixels": 42287,
+            "valid_depth_pixels": 42287,
+            "depth_z_valid_min": 10.43681526184082,
+            "depth_z_valid_median": 11.451667785644531,
+            "depth_z_valid_max": 14.629232406616211,
+            "conf_valid_mean": 1.0222408771514893,
+            "metric_scaling_factor": 6.721290588378906
+          }
+        ],
+        "errors": []
+      },
+      "raw_output_nan_counts": [
+        {
+          "view": 0,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        },
+        {
+          "view": 1,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        }
+      ],
+      "export": {
+        "tag": "fine_dino_skull_2v518_hybrid_h32",
+        "scene": "fine_dino_skull",
+        "views": [
+          {
+            "view": 0,
+            "raw_file": "view00_29_029.npz",
+            "valid_pixels": 48769,
+            "mesh_vertices": 48571,
+            "mesh_faces": 94198
+          },
+          {
+            "view": 1,
+            "raw_file": "view01_39_039.npz",
+            "valid_pixels": 42287,
+            "mesh_vertices": 42182,
+            "mesh_faces": 80818
+          }
+        ],
+        "total_valid_points": 91056,
+        "total_mesh_vertices": 90753,
+        "total_mesh_faces": 175016,
+        "original_full_mesh_vertices": 90753,
+        "original_full_mesh_faces": 175016,
+        "ply_bytes": 1457138,
+        "glb_bytes": 4643736,
+        "glb_mb": 4.64,
+        "ply_mb": 1.46,
+        "bbox_min": [
+          -5.823076248168945,
+          -5.531052589416504,
+          -14.311324119567871
+        ],
+        "bbox_max": [
+          4.514432907104492,
+          3.8852977752685547,
+          -8.394611358642578
+        ],
+        "bbox_extent": [
+          10.337509155273438,
+          9.416350364685059,
+          5.916712760925293
+        ],
+        "orientation_convention": "upstream MapAnything predictions_to_glb: 180 deg rotation about X (x, -y, -z)",
+        "min_component_px": 0,
+        "glb_size_budget": {
+          "applied": false,
+          "max_glb_mb": 0.0,
+          "estimated_input_bytes": 4791276,
+          "original_faces": 175016,
+          "original_vertices": 90753,
+          "final_estimated_bytes": 4791276,
+          "actual_glb_bytes": 4643736
+        }
+      }
+    },
+    {
+      "tag": "fine_octopus_2v518_hybrid_h32",
+      "role": "scene_2v518",
+      "outcome": "ok",
+      "notes": "Additional scene fine_octopus: 2 opposite masked views from camera azimuths, native 518 mapping -> [518, 518], hybrid fp16 backbone + fp32 geometric encoders/heads; finite outputs, completed end-to-end.",
+      "runtime": {
+        "args": {
+          "scene": "fine_octopus",
+          "indices": "38,45",
+          "tag": "fine_octopus_2v518_hybrid_h32",
+          "res": 518,
+          "dtype": "fp16",
+          "device": "cuda",
+          "inputs": "masked",
+          "amp_dtype": "fp16",
+          "apply_confidence_mask": false,
+          "fp32_heads": true,
+          "wait_gpu_free_mb": 3050,
+          "wait_gpu_timeout_s": 900
+        },
+        "status": "ok",
+        "started_at": "2026-12-19 20:18:30",
+        "finished_at": "2026-12-19 20:25:52",
+        "input_resolution_hw": [
+          518,
+          518
+        ],
+        "num_views": 2,
+        "input_files": [
+          "38_038.png",
+          "45_045.png"
+        ],
+        "model_load_s": 213.4,
+        "inference_s": 38.6,
+        "runtime_total_s": 441.2,
+        "ram_before_infer_ws_mb": 757.0,
+        "ram_peak_ws_mb": 5977.0,
+        "vram_weights_torch_mib": 2545.0,
+        "vram_torch_max_allocated_mib": 3232.4,
+        "vram_torch_max_reserved_mib": 3516.0,
+        "gpu_used_baseline_mib": 375,
+        "gpu_used_min_mib_sampled": 331,
+        "gpu_used_after_mib": 3302,
+        "gpu_total_used_peak_mib_sampled": 3870,
+        "gpu_total_used_peak_delta_over_baseline_mib": 3495,
+        "gpu_total_used_peak_delta_over_min_mib": 3539,
+        "checkpoint_keys": 736,
+        "fp32_keys": 168,
+        "fp16_keys": 568,
+        "fp32_heads": true,
+        "alias_keys": 76,
+        "unmapped_missing_keys": [],
+        "views": [
+          {
+            "view": 0,
+            "stem": "view00_38_038",
+            "source_index": 38,
+            "source_file": "038.png",
+            "masked_pixels": 20430,
+            "valid_depth_pixels": 20430,
+            "depth_z_valid_min": 8.76877498626709,
+            "depth_z_valid_median": 11.291662216186523,
+            "depth_z_valid_max": 14.132891654968262,
+            "conf_valid_mean": 12.53941822052002,
+            "metric_scaling_factor": 6.261368274688721
+          },
+          {
+            "view": 1,
+            "stem": "view01_45_045",
+            "source_index": 45,
+            "source_file": "045.png",
+            "masked_pixels": 18205,
+            "valid_depth_pixels": 18205,
+            "depth_z_valid_min": 9.049320220947266,
+            "depth_z_valid_median": 11.683834075927734,
+            "depth_z_valid_max": 13.570199012756348,
+            "conf_valid_mean": 2.4370641708374023,
+            "metric_scaling_factor": 6.261368274688721
+          }
+        ],
+        "errors": []
+      },
+      "raw_output_nan_counts": [
+        {
+          "view": 0,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        },
+        {
+          "view": 1,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        }
+      ],
+      "export": {
+        "tag": "fine_octopus_2v518_hybrid_h32",
+        "scene": "fine_octopus",
+        "views": [
+          {
+            "view": 0,
+            "raw_file": "view00_38_038.npz",
+            "valid_pixels": 20430,
+            "mesh_vertices": 20147,
+            "mesh_faces": 36744
+          },
+          {
+            "view": 1,
+            "raw_file": "view01_45_045.npz",
+            "valid_pixels": 18205,
+            "mesh_vertices": 18005,
+            "mesh_faces": 32486
+          }
+        ],
+        "total_valid_points": 38635,
+        "total_mesh_vertices": 38152,
+        "total_mesh_faces": 69230,
+        "original_full_mesh_vertices": 38152,
+        "original_full_mesh_faces": 69230,
+        "ply_bytes": 618402,
+        "glb_bytes": 1901468,
+        "glb_mb": 1.9,
+        "ply_mb": 0.62,
+        "bbox_min": [
+          -5.406536102294922,
+          -5.529099464416504,
+          -16.947975158691406
+        ],
+        "bbox_max": [
+          7.361724853515625,
+          4.2897796630859375,
+          -5.964201927185059
+        ],
+        "bbox_extent": [
+          12.768260955810547,
+          9.818879127502441,
+          10.983773231506348
+        ],
+        "orientation_convention": "upstream MapAnything predictions_to_glb: 180 deg rotation about X (x, -y, -z)",
+        "min_component_px": 0,
+        "glb_size_budget": {
+          "applied": false,
+          "max_glb_mb": 0.0,
+          "estimated_input_bytes": 2049016,
+          "original_faces": 69230,
+          "original_vertices": 38152,
+          "final_estimated_bytes": 2049016,
+          "actual_glb_bytes": 1901468
+        }
+      }
+    },
+    {
+      "tag": "fine_plant_2v518_hybrid_h32",
+      "role": "scene_2v518",
+      "outcome": "ok",
+      "notes": "Additional scene fine_plant: 2 opposite masked views from camera azimuths, native 518 mapping -> [518, 518], hybrid fp16 backbone + fp32 geometric encoders/heads; finite outputs, completed end-to-end.",
+      "runtime": {
+        "args": {
+          "scene": "fine_plant",
+          "indices": "2,13",
+          "tag": "fine_plant_2v518_hybrid_h32",
+          "res": 518,
+          "dtype": "fp16",
+          "device": "cuda",
+          "inputs": "masked",
+          "amp_dtype": "fp16",
+          "apply_confidence_mask": false,
+          "fp32_heads": true,
+          "wait_gpu_free_mb": 3050,
+          "wait_gpu_timeout_s": 900
+        },
+        "status": "ok",
+        "started_at": "2026-12-19 20:26:40",
+        "finished_at": "2026-12-19 20:32:37",
+        "input_resolution_hw": [
+          518,
+          518
+        ],
+        "num_views": 2,
+        "input_files": [
+          "02_002.png",
+          "13_013.png"
+        ],
+        "model_load_s": 262.3,
+        "inference_s": 72.3,
+        "runtime_total_s": 356.7,
+        "ram_before_infer_ws_mb": 4379.4,
+        "ram_peak_ws_mb": 5795.1,
+        "vram_weights_torch_mib": 2545.0,
+        "vram_torch_max_allocated_mib": 3232.4,
+        "vram_torch_max_reserved_mib": 3516.0,
+        "gpu_used_baseline_mib": 2408,
+        "gpu_used_min_mib_sampled": 301,
+        "gpu_used_after_mib": 3272,
+        "gpu_total_used_peak_mib_sampled": 3868,
+        "gpu_total_used_peak_delta_over_baseline_mib": 1460,
+        "gpu_total_used_peak_delta_over_min_mib": 3567,
+        "checkpoint_keys": 736,
+        "fp32_keys": 168,
+        "fp16_keys": 568,
+        "fp32_heads": true,
+        "alias_keys": 76,
+        "unmapped_missing_keys": [],
+        "views": [
+          {
+            "view": 0,
+            "stem": "view00_02_002",
+            "source_index": 2,
+            "source_file": "002.png",
+            "masked_pixels": 54187,
+            "valid_depth_pixels": 54187,
+            "depth_z_valid_min": 2.058093547821045,
+            "depth_z_valid_median": 3.073073625564575,
+            "depth_z_valid_max": 4.968318939208984,
+            "conf_valid_mean": 1.5387699604034424,
+            "metric_scaling_factor": 1.7526127099990845
+          },
+          {
+            "view": 1,
+            "stem": "view01_13_013",
+            "source_index": 13,
+            "source_file": "013.png",
+            "masked_pixels": 51310,
+            "valid_depth_pixels": 51310,
+            "depth_z_valid_min": 2.098641872406006,
+            "depth_z_valid_median": 3.003037452697754,
+            "depth_z_valid_max": 5.093748569488525,
+            "conf_valid_mean": 1.0522823333740234,
+            "metric_scaling_factor": 1.7526127099990845
+          }
+        ],
+        "errors": []
+      },
+      "raw_output_nan_counts": [
+        {
+          "view": 0,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        },
+        {
+          "view": 1,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        }
+      ],
+      "export": {
+        "tag": "fine_plant_2v518_hybrid_h32",
+        "scene": "fine_plant",
+        "views": [
+          {
+            "view": 0,
+            "raw_file": "view00_02_002.npz",
+            "valid_pixels": 54187,
+            "mesh_vertices": 53411,
+            "mesh_faces": 95700
+          },
+          {
+            "view": 1,
+            "raw_file": "view01_13_013.npz",
+            "valid_pixels": 51310,
+            "mesh_vertices": 50449,
+            "mesh_faces": 90538
+          }
+        ],
+        "total_valid_points": 105497,
+        "total_mesh_vertices": 103860,
+        "total_mesh_faces": 186238,
+        "original_full_mesh_vertices": 103860,
+        "original_full_mesh_faces": 186238,
+        "ply_bytes": 1688195,
+        "glb_bytes": 5145396,
+        "glb_mb": 5.15,
+        "ply_mb": 1.69,
+        "bbox_min": [
+          -1.2571593523025513,
+          -1.0962942838668823,
+          -4.97829532623291
+        ],
+        "bbox_max": [
+          1.9227724075317383,
+          1.581164836883545,
+          -2.068179130554199
+        ],
+        "bbox_extent": [
+          3.179931640625,
+          2.677459239959717,
+          2.910116195678711
+        ],
+        "orientation_convention": "upstream MapAnything predictions_to_glb: 180 deg rotation about X (x, -y, -z)",
+        "min_component_px": 0,
+        "glb_size_budget": {
+          "applied": false,
+          "max_glb_mb": 0.0,
+          "estimated_input_bytes": 5292936,
+          "original_faces": 186238,
+          "original_vertices": 103860,
+          "final_estimated_bytes": 5292936,
+          "actual_glb_bytes": 5145396
+        }
+      }
+    },
+    {
+      "tag": "dinoRing_2v518_hybrid_h32",
+      "role": "scene_2v518",
+      "outcome": "ok",
+      "notes": "Additional scene dinoRing: 2 opposite masked views from camera azimuths, native 518 mapping -> [392, 518], hybrid fp16 backbone + fp32 geometric encoders/heads; finite outputs, completed end-to-end. GLB simplified with fast_simplification to stay within 6 MB budget.",
+      "runtime": {
+        "args": {
+          "scene": "dinoRing",
+          "indices": "1,24",
+          "tag": "dinoRing_2v518_hybrid_h32",
+          "res": 518,
+          "dtype": "fp16",
+          "device": "cuda",
+          "inputs": "masked",
+          "amp_dtype": "fp16",
+          "apply_confidence_mask": false,
+          "fp32_heads": true,
+          "wait_gpu_free_mb": 3450,
+          "wait_gpu_timeout_s": 900
+        },
+        "status": "ok",
+        "started_at": "2026-12-19 20:33:29",
+        "finished_at": "2026-12-19 20:37:59",
+        "input_resolution_hw": [
+          392,
+          518
+        ],
+        "num_views": 2,
+        "input_files": [
+          "01_dinoR0002.png",
+          "24_dinoR0025.png"
+        ],
+        "model_load_s": 192.2,
+        "inference_s": 45.6,
+        "runtime_total_s": 269.3,
+        "ram_before_infer_ws_mb": 4121.4,
+        "ram_peak_ws_mb": 5322.2,
+        "vram_weights_torch_mib": 2545.0,
+        "vram_torch_max_allocated_mib": 3067.0,
+        "vram_torch_max_reserved_mib": 3240.0,
+        "gpu_used_baseline_mib": 325,
+        "gpu_used_min_mib_sampled": 277,
+        "gpu_used_after_mib": 3199,
+        "gpu_total_used_peak_mib_sampled": 3863,
+        "gpu_total_used_peak_delta_over_baseline_mib": 3538,
+        "gpu_total_used_peak_delta_over_min_mib": 3586,
+        "checkpoint_keys": 736,
+        "fp32_keys": 168,
+        "fp16_keys": 568,
+        "fp32_heads": true,
+        "alias_keys": 76,
+        "unmapped_missing_keys": [],
+        "views": [
+          {
+            "view": 0,
+            "stem": "view00_01_dinoR0002",
+            "source_index": 1,
+            "source_file": "dinoR0002.png",
+            "masked_pixels": 83975,
+            "valid_depth_pixels": 83975,
+            "depth_z_valid_min": 2.7119600772857666,
+            "depth_z_valid_median": 3.3082449436187744,
+            "depth_z_valid_max": 4.450437068939209,
+            "conf_valid_mean": 1.5162769556045532,
+            "metric_scaling_factor": 2.279799461364746
+          },
+          {
+            "view": 1,
+            "stem": "view01_24_dinoR0025",
+            "source_index": 24,
+            "source_file": "dinoR0025.png",
+            "masked_pixels": 94611,
+            "valid_depth_pixels": 94611,
+            "depth_z_valid_min": 2.524059534072876,
+            "depth_z_valid_median": 2.894516706466675,
+            "depth_z_valid_max": 4.027515888214111,
+            "conf_valid_mean": 1.0004942417144775,
+            "metric_scaling_factor": 2.279799461364746
+          }
+        ],
+        "errors": []
+      },
+      "raw_output_nan_counts": [
+        {
+          "view": 0,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        },
+        {
+          "view": 1,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        }
+      ],
+      "export": {
+        "tag": "dinoRing_2v518_hybrid_h32",
+        "scene": "dinoRing",
+        "views": [
+          {
+            "view": 0,
+            "raw_file": "view00_01_dinoR0002.npz",
+            "valid_pixels": 83975,
+            "mesh_vertices": 51494,
+            "mesh_faces": 99639
+          },
+          {
+            "view": 1,
+            "raw_file": "view01_24_dinoR0025.npz",
+            "valid_pixels": 94611,
+            "mesh_vertices": 57879,
+            "mesh_faces": 112360
+          }
+        ],
+        "total_valid_points": 178586,
+        "total_mesh_vertices": 109373,
+        "total_mesh_faces": 211999,
+        "original_full_mesh_vertices": 177906,
+        "original_full_mesh_faces": 347590,
+        "ply_bytes": 2857619,
+        "glb_bytes": 5608896,
+        "glb_mb": 5.61,
+        "ply_mb": 2.86,
+        "bbox_min": [
+          -2.3075358867645264,
+          -1.741760492324829,
+          -4.51007080078125
+        ],
+        "bbox_max": [
+          2.4622995853424072,
+          2.0146753787994385,
+          -2.7288553714752197
+        ],
+        "bbox_extent": [
+          4.769835472106934,
+          3.7564358711242676,
+          1.7812154293060303
+        ],
+        "orientation_convention": "upstream MapAnything predictions_to_glb: 180 deg rotation about X (x, -y, -z)",
+        "min_component_px": 0,
+        "glb_size_budget": {
+          "applied": true,
+          "max_glb_mb": 6.0,
+          "estimated_input_bytes": 9302448,
+          "original_faces": 347590,
+          "original_vertices": 177906,
+          "target_faces": 211999,
+          "ratio": 0.6099,
+          "final_faces": 211999,
+          "method": "fast_simplification.simplify (quadric, agg=7), per view; colors copied from nearest original vertex (cKDTree); smooth normals recomputed by trimesh",
+          "final_estimated_bytes": 5756432,
+          "actual_glb_bytes": 5608896
+        }
+      }
+    },
+    {
+      "tag": "fine_fence_2v518_hybrid_h32",
+      "role": "scene_2v518",
+      "outcome": "ok",
+      "notes": "Additional scene fine_fence: 2 opposite masked views from camera azimuths, native 518 mapping -> [518, 518], hybrid fp16 backbone + fp32 geometric encoders/heads; finite outputs, completed end-to-end.",
+      "runtime": {
+        "args": {
+          "scene": "fine_fence",
+          "indices": "17,45",
+          "tag": "fine_fence_2v518_hybrid_h32",
+          "res": 518,
+          "dtype": "fp16",
+          "device": "cuda",
+          "inputs": "masked",
+          "amp_dtype": "fp16",
+          "apply_confidence_mask": false,
+          "fp32_heads": true,
+          "wait_gpu_free_mb": 3450,
+          "wait_gpu_timeout_s": 900
+        },
+        "status": "ok",
+        "started_at": "2026-12-19 20:39:22",
+        "finished_at": "2026-12-19 20:43:10",
+        "input_resolution_hw": [
+          518,
+          518
+        ],
+        "num_views": 2,
+        "input_files": [
+          "17_017.png",
+          "45_045.png"
+        ],
+        "model_load_s": 171.7,
+        "inference_s": 39.8,
+        "runtime_total_s": 228.2,
+        "ram_before_infer_ws_mb": 5003.4,
+        "ram_peak_ws_mb": 6593.1,
+        "vram_weights_torch_mib": 2545.0,
+        "vram_torch_max_allocated_mib": 3232.4,
+        "vram_torch_max_reserved_mib": 3516.0,
+        "gpu_used_baseline_mib": 277,
+        "gpu_used_min_mib_sampled": 277,
+        "gpu_used_after_mib": 3249,
+        "gpu_total_used_peak_mib_sampled": 3881,
+        "gpu_total_used_peak_delta_over_baseline_mib": 3604,
+        "gpu_total_used_peak_delta_over_min_mib": 3604,
+        "checkpoint_keys": 736,
+        "fp32_keys": 168,
+        "fp16_keys": 568,
+        "fp32_heads": true,
+        "alias_keys": 76,
+        "unmapped_missing_keys": [],
+        "views": [
+          {
+            "view": 0,
+            "stem": "view00_17_017",
+            "source_index": 17,
+            "source_file": "017.png",
+            "masked_pixels": 69059,
+            "valid_depth_pixels": 69059,
+            "depth_z_valid_min": 1.241377592086792,
+            "depth_z_valid_median": 1.9286985397338867,
+            "depth_z_valid_max": 4.135808944702148,
+            "conf_valid_mean": 3.0126192569732666,
+            "metric_scaling_factor": 1.7534065246582031
+          },
+          {
+            "view": 1,
+            "stem": "view01_45_045",
+            "source_index": 45,
+            "source_file": "045.png",
+            "masked_pixels": 14464,
+            "valid_depth_pixels": 14464,
+            "depth_z_valid_min": 2.467468738555908,
+            "depth_z_valid_median": 3.3328771591186523,
+            "depth_z_valid_max": 4.732085227966309,
+            "conf_valid_mean": 1.223198413848877,
+            "metric_scaling_factor": 1.7534065246582031
+          }
+        ],
+        "errors": []
+      },
+      "raw_output_nan_counts": [
+        {
+          "view": 0,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        },
+        {
+          "view": 1,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        }
+      ],
+      "export": {
+        "tag": "fine_fence_2v518_hybrid_h32",
+        "scene": "fine_fence",
+        "views": [
+          {
+            "view": 0,
+            "raw_file": "view00_17_017.npz",
+            "valid_pixels": 69059,
+            "mesh_vertices": 68087,
+            "mesh_faces": 123514
+          },
+          {
+            "view": 1,
+            "raw_file": "view01_45_045.npz",
+            "valid_pixels": 14464,
+            "mesh_vertices": 14209,
+            "mesh_faces": 24968
+          }
+        ],
+        "total_valid_points": 83523,
+        "total_mesh_vertices": 82296,
+        "total_mesh_faces": 148482,
+        "original_full_mesh_vertices": 82296,
+        "original_full_mesh_faces": 148482,
+        "ply_bytes": 1336610,
+        "glb_bytes": 4088532,
+        "glb_mb": 4.09,
+        "ply_mb": 1.34,
+        "bbox_min": [
+          -1.4631174802780151,
+          -1.296759843826294,
+          -4.137016296386719
+        ],
+        "bbox_max": [
+          1.3663805723190308,
+          1.5372945070266724,
+          -1.065049171447754
+        ],
+        "bbox_extent": [
+          2.829498052597046,
+          2.834054470062256,
+          3.071967124938965
+        ],
+        "orientation_convention": "upstream MapAnything predictions_to_glb: 180 deg rotation about X (x, -y, -z)",
+        "min_component_px": 0,
+        "glb_size_budget": {
+          "applied": false,
+          "max_glb_mb": 6.0,
+          "estimated_input_bytes": 4236072,
+          "original_faces": 148482,
+          "original_vertices": 82296,
+          "final_estimated_bytes": 4236072,
+          "actual_glb_bytes": 4088532
+        }
+      }
+    },
+    {
+      "tag": "fine_flower_2v518_hybrid_h32",
+      "role": "scene_2v518",
+      "outcome": "ok",
+      "notes": "Additional scene fine_flower: 2 opposite masked views from camera azimuths, native 518 mapping -> [336, 518], hybrid fp16 backbone + fp32 geometric encoders/heads; finite outputs, completed end-to-end.",
+      "runtime": {
+        "args": {
+          "scene": "fine_flower",
+          "indices": "30,40",
+          "tag": "fine_flower_2v518_hybrid_h32",
+          "res": 518,
+          "dtype": "fp16",
+          "device": "cuda",
+          "inputs": "masked",
+          "amp_dtype": "fp16",
+          "apply_confidence_mask": false,
+          "fp32_heads": true,
+          "wait_gpu_free_mb": 3450,
+          "wait_gpu_timeout_s": 900
+        },
+        "status": "ok",
+        "started_at": "2026-12-19 20:43:36",
+        "finished_at": "2026-12-19 21:22:07",
+        "input_resolution_hw": [
+          336,
+          518
+        ],
+        "num_views": 2,
+        "input_files": [
+          "30_030.png",
+          "40_040.png"
+        ],
+        "model_load_s": 2249.9,
+        "inference_s": 35.7,
+        "runtime_total_s": 2310.7,
+        "ram_before_infer_ws_mb": 3230.9,
+        "ram_peak_ws_mb": 3971.1,
+        "vram_weights_torch_mib": 2545.0,
+        "vram_torch_max_allocated_mib": 2993.9,
+        "vram_torch_max_reserved_mib": 3228.0,
+        "gpu_used_baseline_mib": 1221,
+        "gpu_used_min_mib_sampled": 2,
+        "gpu_used_after_mib": 3170,
+        "gpu_total_used_peak_mib_sampled": 3902,
+        "gpu_total_used_peak_delta_over_baseline_mib": 2681,
+        "gpu_total_used_peak_delta_over_min_mib": 3900,
+        "checkpoint_keys": 736,
+        "fp32_keys": 168,
+        "fp16_keys": 568,
+        "fp32_heads": true,
+        "alias_keys": 76,
+        "unmapped_missing_keys": [],
+        "views": [
+          {
+            "view": 0,
+            "stem": "view00_30_030",
+            "source_index": 30,
+            "source_file": "030.png",
+            "masked_pixels": 22302,
+            "valid_depth_pixels": 22302,
+            "depth_z_valid_min": 5.380823135375977,
+            "depth_z_valid_median": 6.752708911895752,
+            "depth_z_valid_max": 10.813362121582031,
+            "conf_valid_mean": 2.049835681915283,
+            "metric_scaling_factor": 4.061346054077148
+          },
+          {
+            "view": 1,
+            "stem": "view01_40_040",
+            "source_index": 40,
+            "source_file": "040.png",
+            "masked_pixels": 19951,
+            "valid_depth_pixels": 19951,
+            "depth_z_valid_min": 5.53950309753418,
+            "depth_z_valid_median": 7.006254196166992,
+            "depth_z_valid_max": 11.63726806640625,
+            "conf_valid_mean": 1.5801159143447876,
+            "metric_scaling_factor": 4.061346054077148
+          }
+        ],
+        "errors": []
+      },
+      "raw_output_nan_counts": [
+        {
+          "view": 0,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        },
+        {
+          "view": 1,
+          "depth_along_ray_nan": 0,
+          "depth_along_ray_numel": null,
+          "conf_nan": 0,
+          "pts3d_nan": 0
+        }
+      ],
+      "export": {
+        "tag": "fine_flower_2v518_hybrid_h32",
+        "scene": "fine_flower",
+        "views": [
+          {
+            "view": 0,
+            "raw_file": "view00_30_030.npz",
+            "valid_pixels": 22302,
+            "mesh_vertices": 21740,
+            "mesh_faces": 38036
+          },
+          {
+            "view": 1,
+            "raw_file": "view01_40_040.npz",
+            "valid_pixels": 19951,
+            "mesh_vertices": 19489,
+            "mesh_faces": 33460
+          }
+        ],
+        "total_valid_points": 42253,
+        "total_mesh_vertices": 41229,
+        "total_mesh_faces": 71496,
+        "original_full_mesh_vertices": 41229,
+        "original_full_mesh_faces": 71496,
+        "ply_bytes": 676290,
+        "glb_bytes": 2014816,
+        "glb_mb": 2.01,
+        "ply_mb": 0.68,
+        "bbox_min": [
+          -5.096903324127197,
+          -3.3271965980529785,
+          -10.826886177062988
+        ],
+        "bbox_max": [
+          4.4277544021606445,
+          2.4025790691375732,
+          -3.2645692825317383
+        ],
+        "bbox_extent": [
+          9.524658203125,
+          5.729775428771973,
+          7.56231689453125
+        ],
+        "orientation_convention": "upstream MapAnything predictions_to_glb: 180 deg rotation about X (x, -y, -z)",
+        "min_component_px": 0,
+        "glb_size_budget": {
+          "applied": false,
+          "max_glb_mb": 6.0,
+          "estimated_input_bytes": 2162364,
+          "original_faces": 71496,
+          "original_vertices": 41229,
+          "final_estimated_bytes": 2162364,
+          "actual_glb_bytes": 2014816
+        }
+      }
     }
   ],
+  "scenes_2v518": [
+    {
+      "scene": "bust",
+      "selection_method": "2 views roughly opposite around the ring, chosen from cameras/camera_models.json azimuths (active registered views); masked inputs",
+      "available_images": 52,
+      "available_masks": 52,
+      "registered_active_views": 47,
+      "selected_indices": [
+        10,
+        35
+      ],
+      "selected_files": [
+        "19.jpg",
+        "41.jpg"
+      ],
+      "selected_original_sizes": [
+        [
+          1504,
+          2256
+        ],
+        [
+          1504,
+          2256
+        ]
+      ],
+      "selected_azimuth_diff_deg": 179.97,
+      "input_resolution_hw": [
+        518,
+        336
+      ],
+      "run_tag": "bust_2v518_hybrid_h32",
+      "input_files_masked": [
+        "10_19.png",
+        "35_41.png"
+      ],
+      "per_view": [
+        {
+          "view": 0,
+          "stem": "view00_10_19",
+          "source_index": 10,
+          "source_file": "19.jpg",
+          "masked_pixels": 83080,
+          "valid_depth_pixels": 83080,
+          "depth_z_valid_min": 2.760408878326416,
+          "depth_z_valid_median": 3.3538436889648438,
+          "depth_z_valid_max": 3.8026251792907715,
+          "conf_valid_mean": 8.233500480651855,
+          "metric_scaling_factor": 2.069317579269409
+        },
+        {
+          "view": 1,
+          "stem": "view01_35_41",
+          "source_index": 35,
+          "source_file": "41.jpg",
+          "masked_pixels": 63686,
+          "valid_depth_pixels": 63686,
+          "depth_z_valid_min": 2.8982439041137695,
+          "depth_z_valid_median": 3.343764305114746,
+          "depth_z_valid_max": 3.996565818786621,
+          "conf_valid_mean": 1.2718627452850342,
+          "metric_scaling_factor": 2.069317579269409
+        }
+      ],
+      "valid_pixels": 146766,
+      "inference_s": 41.3,
+      "runtime_total_s": 376.2,
+      "model_load_s": 284.7,
+      "ram_peak_ws_mb": 4083.4,
+      "vram_torch_max_allocated_mib": 2993.9,
+      "vram_torch_max_reserved_mib": 3228.0,
+      "gpu_used_baseline_mib": 3335,
+      "gpu_used_min_mib_sampled": 470,
+      "gpu_total_used_peak_mib_sampled": 3865,
+      "gpu_total_used_peak_delta_over_baseline_mib": 530,
+      "gpu_total_used_peak_delta_over_min_mib": 3395,
+      "gpu_note": "run-start GPU use can include other workers; sampled device peak minus sampled minimum is the available estimate. See runtime.json.",
+      "baseline": {
+        "views_used": 47,
+        "web_bytes": 2182604,
+        "web_faces": 60000,
+        "web_vertices": 54537,
+        "encoding": "texture:(1024, 354) RGB",
+        "source_bytes": 14771624,
+        "source_faces": 160784,
+        "source_vertices": 480668,
+        "origin": "shared _shared/baseline (web-optimized copy)",
+        "asset": "baseline_bust.glb"
+      },
+      "site_assets": {
+        "mapanything_glb": "assets/mapanything_bust_2v518.glb",
+        "baseline_glb": "assets/baseline_bust.glb"
+      },
+      "depth_pngs": [
+        "assets/depth/bust_view0.png",
+        "assets/depth/bust_view1.png"
+      ],
+      "honest_read": "Two photo-coloured sheets of the same person: the front face and shoulders (view 0) and a back-of-head/oblique view (view 1). At the default front orbit it reads as a convincing head-and-shoulders cut-out; orbiting exposes two intersecting, non-fused sheets with torn shoulder/neck edges rather than a closed bust. The baseline is a complete 3D bust. Web GLB was quadric-simplified from 289,914 to 211,998 triangles (73%) to stay within the 6 MB budget; the PLY keeps all 146,766 valid points.",
+      "flag": "warnf",
+      "flag_label": "single-side sheets",
+      "ma_orbit": null,
+      "outcome": "ok",
+      "glb_bytes": 5554788,
+      "glb_mb": 5.55,
+      "ply_bytes": 2348499,
+      "ply_mb": 2.35,
+      "mesh_vertices": 107441,
+      "mesh_faces": 211998,
+      "original_full_mesh_vertices": 146651,
+      "original_full_mesh_faces": 289914,
+      "glb_simplified": true,
+      "glb_size_budget": {
+        "applied": true,
+        "max_glb_mb": 6.0,
+        "estimated_input_bytes": 7735196,
+        "original_faces": 289914,
+        "original_vertices": 146651,
+        "target_faces": 212000,
+        "ratio": 0.7313,
+        "final_faces": 211998,
+        "method": "fast_simplification.simplify (quadric, agg=7), per view; colors copied from nearest original vertex (cKDTree); smooth normals recomputed by trimesh",
+        "final_estimated_bytes": 5702324,
+        "actual_glb_bytes": 5554788
+      },
+      "bbox_extent": [
+        1.8032337427139282,
+        1.998903512954712,
+        1.5826053619384766
+      ]
+    },
+    {
+      "scene": "ganesha",
+      "selection_method": "2 views roughly opposite around the ring, chosen from cameras/camera_models.json azimuths (active registered views); masked inputs",
+      "available_images": 55,
+      "available_masks": 55,
+      "registered_active_views": 55,
+      "selected_indices": [
+        1,
+        21
+      ],
+      "selected_files": [
+        "IMG_20230210_154341_jpg.rf.d2e4c8534c90ef99052c4d41d9b1c0a0.jpg",
+        "IMG_20230210_154449_jpg.rf.38e93d74de03bc24857babc1bf0cb1a4.jpg"
+      ],
+      "selected_original_sizes": [
+        [
+          2176,
+          4608
+        ],
+        [
+          2176,
+          4608
+        ]
+      ],
+      "selected_azimuth_diff_deg": 179.97,
+      "input_resolution_hw": [
+        518,
+        252
+      ],
+      "run_tag": "ganesha_2v518_hybrid_h32",
+      "input_files_masked": [
+        "01_IMG_20230210_154341_jpg.rf.d2e4c8534c90ef99052c4d41d9b1c0a0.png",
+        "21_IMG_20230210_154449_jpg.rf.38e93d74de03bc24857babc1bf0cb1a4.png"
+      ],
+      "per_view": [
+        {
+          "view": 0,
+          "stem": "view00_01_IMG_20230210_154341_jpg.rf.d2e4c8534c90ef99052c4d41d9b1c0a0",
+          "source_index": 1,
+          "source_file": "IMG_20230210_154341_jpg.rf.d2e4c8534c90ef99052c4d41d9b1c0a0.jpg",
+          "masked_pixels": 11197,
+          "valid_depth_pixels": 11197,
+          "depth_z_valid_min": 7.723518371582031,
+          "depth_z_valid_median": 10.321778297424316,
+          "depth_z_valid_max": 12.851519584655762,
+          "conf_valid_mean": 10.925049781799316,
+          "metric_scaling_factor": 4.931000709533691
+        },
+        {
+          "view": 1,
+          "stem": "view01_21_IMG_20230210_154449_jpg.rf.38e93d74de03bc24857babc1bf0cb1a4",
+          "source_index": 21,
+          "source_file": "IMG_20230210_154449_jpg.rf.38e93d74de03bc24857babc1bf0cb1a4.jpg",
+          "masked_pixels": 14558,
+          "valid_depth_pixels": 14558,
+          "depth_z_valid_min": 5.344063758850098,
+          "depth_z_valid_median": 9.262340545654297,
+          "depth_z_valid_max": 10.480578422546387,
+          "conf_valid_mean": 1.9383041858673096,
+          "metric_scaling_factor": 4.931000709533691
+        }
+      ],
+      "valid_pixels": 25755,
+      "inference_s": 26.7,
+      "runtime_total_s": 537.8,
+      "model_load_s": 314.7,
+      "ram_peak_ws_mb": 3733.3,
+      "vram_torch_max_allocated_mib": 2884.3,
+      "vram_torch_max_reserved_mib": 3130.0,
+      "gpu_used_baseline_mib": 480,
+      "gpu_used_min_mib_sampled": 410,
+      "gpu_total_used_peak_mib_sampled": 3850,
+      "gpu_total_used_peak_delta_over_baseline_mib": 3370,
+      "gpu_total_used_peak_delta_over_min_mib": 3440,
+      "gpu_note": "run-start GPU use can include other workers; sampled device peak minus sampled minimum is the available estimate. See runtime.json.",
+      "baseline": {
+        "views_used": 55,
+        "web_bytes": 3096844,
+        "web_faces": 59996,
+        "web_vertices": 70850,
+        "encoding": "texture:(1024, 303) RGB",
+        "source_bytes": 25226172,
+        "source_faces": 342530,
+        "source_vertices": 1024488,
+        "origin": "shared _shared/baseline (web-optimized copy)",
+        "asset": "baseline_ganesha.glb"
+      },
+      "site_assets": {
+        "mapanything_glb": "assets/mapanything_ganesha_2v518.glb",
+        "baseline_glb": "assets/baseline_ganesha.glb"
+      },
+      "depth_pngs": [
+        "assets/depth/ganesha_view0.png",
+        "assets/depth/ganesha_view1.png"
+      ],
+      "honest_read": "The small statue occupies only about 10% of each 518\u00d7252 input frame (11,197 + 14,558 valid px). MapAnything outputs a small, washed-out pastel shell of the seated figure with frayed, spiky edges along the top and sides, floating black specks, and no legible face or trunk at the default orbit; orbiting shows it is essentially one thin sheet, far from a closed statue. The baseline shows the complete, saturated figure with front detail.",
+      "flag": "warnf",
+      "flag_label": "low-res single shell",
+      "ma_orbit": null,
+      "outcome": "ok",
+      "glb_bytes": 1320124,
+      "glb_mb": 1.32,
+      "ply_bytes": 412322,
+      "ply_mb": 0.41,
+      "mesh_vertices": 25662,
+      "mesh_faces": 49928,
+      "original_full_mesh_vertices": 25662,
+      "original_full_mesh_faces": 49928,
+      "glb_simplified": false,
+      "glb_size_budget": {
+        "applied": false,
+        "max_glb_mb": 0.0,
+        "estimated_input_bytes": 1467672,
+        "original_faces": 49928,
+        "original_vertices": 25662,
+        "final_estimated_bytes": 1467672,
+        "actual_glb_bytes": 1320124
+      },
+      "bbox_extent": [
+        3.27396821975708,
+        5.164783000946045,
+        7.2336907386779785
+      ]
+    },
+    {
+      "scene": "fine_dino_skull",
+      "selection_method": "2 views roughly opposite around the ring, chosen from cameras/camera_models.json azimuths (active registered views); masked inputs",
+      "available_images": 66,
+      "available_masks": 66,
+      "registered_active_views": 66,
+      "selected_indices": [
+        29,
+        39
+      ],
+      "selected_files": [
+        "029.png",
+        "039.png"
+      ],
+      "selected_original_sizes": [
+        [
+          900,
+          900
+        ],
+        [
+          900,
+          900
+        ]
+      ],
+      "selected_azimuth_diff_deg": 179.77,
+      "input_resolution_hw": [
+        518,
+        518
+      ],
+      "run_tag": "fine_dino_skull_2v518_hybrid_h32",
+      "input_files_masked": [
+        "29_029.png",
+        "39_039.png"
+      ],
+      "per_view": [
+        {
+          "view": 0,
+          "stem": "view00_29_029",
+          "source_index": 29,
+          "source_file": "029.png",
+          "masked_pixels": 48769,
+          "valid_depth_pixels": 48769,
+          "depth_z_valid_min": 9.673518180847168,
+          "depth_z_valid_median": 11.27246379852295,
+          "depth_z_valid_max": 14.285686492919922,
+          "conf_valid_mean": 3.9301464557647705,
+          "metric_scaling_factor": 6.721290588378906
+        },
+        {
+          "view": 1,
+          "stem": "view01_39_039",
+          "source_index": 39,
+          "source_file": "039.png",
+          "masked_pixels": 42287,
+          "valid_depth_pixels": 42287,
+          "depth_z_valid_min": 10.43681526184082,
+          "depth_z_valid_median": 11.451667785644531,
+          "depth_z_valid_max": 14.629232406616211,
+          "conf_valid_mean": 1.0222408771514893,
+          "metric_scaling_factor": 6.721290588378906
+        }
+      ],
+      "valid_pixels": 91056,
+      "inference_s": 45.1,
+      "runtime_total_s": 408.9,
+      "model_load_s": 180.1,
+      "ram_peak_ws_mb": 5338.0,
+      "vram_torch_max_allocated_mib": 3232.4,
+      "vram_torch_max_reserved_mib": 3516.0,
+      "gpu_used_baseline_mib": 410,
+      "gpu_used_min_mib_sampled": 393,
+      "gpu_total_used_peak_mib_sampled": 3883,
+      "gpu_total_used_peak_delta_over_baseline_mib": 3473,
+      "gpu_total_used_peak_delta_over_min_mib": 3490,
+      "gpu_note": "run-start GPU use can include other workers; sampled device peak minus sampled minimum is the available estimate. See runtime.json.",
+      "baseline": {
+        "views_used": 66,
+        "web_bytes": 9574656,
+        "web_faces": 154302,
+        "web_vertices": 236720,
+        "encoding": "texture:(1024, 347) RGB (WebP baseColor)",
+        "source_bytes": 65428024,
+        "source_faces": 866016,
+        "source_vertices": 2586676,
+        "origin": "reused showcase/triposr/site/baseline/fine_dino_skull.glb (built with shared tooling; quadric simplification stopped at 154,302 faces with target 60,000, error 0.002)",
+        "asset": "baseline_fine_dino_skull.glb"
+      },
+      "site_assets": {
+        "mapanything_glb": "assets/mapanything_fine_dino_skull_2v518.glb",
+        "baseline_glb": "assets/baseline_fine_dino_skull.glb"
+      },
+      "depth_pngs": [
+        "assets/depth/fine_dino_skull_view0.png",
+        "assets/depth/fine_dino_skull_view1.png"
+      ],
+      "honest_read": "Recognizable side profile of the dinosaur skull from the first view, but very pale and washed-out: a thin single-side sheet with dark holes, ragged jaw edge and floating specks; the opposite view does not form a fused 3D skull. The baseline is a dark, detailed textured skull. Web GLB is 4.64 MB (175,016 triangles, 90,753 vertices); no simplification was needed.",
+      "flag": "warnf",
+      "flag_label": "single-side profile",
+      "ma_orbit": null,
+      "outcome": "ok",
+      "glb_bytes": 4643736,
+      "glb_mb": 4.64,
+      "ply_bytes": 1457138,
+      "ply_mb": 1.46,
+      "mesh_vertices": 90753,
+      "mesh_faces": 175016,
+      "original_full_mesh_vertices": 90753,
+      "original_full_mesh_faces": 175016,
+      "glb_simplified": false,
+      "glb_size_budget": {
+        "applied": false,
+        "max_glb_mb": 0.0,
+        "estimated_input_bytes": 4791276,
+        "original_faces": 175016,
+        "original_vertices": 90753,
+        "final_estimated_bytes": 4791276,
+        "actual_glb_bytes": 4643736
+      },
+      "bbox_extent": [
+        10.337509155273438,
+        9.416350364685059,
+        5.916712760925293
+      ]
+    },
+    {
+      "scene": "fine_octopus",
+      "selection_method": "2 views roughly opposite around the ring, chosen from cameras/camera_models.json azimuths (active registered views); masked inputs",
+      "available_images": 51,
+      "available_masks": 51,
+      "registered_active_views": 51,
+      "selected_indices": [
+        38,
+        45
+      ],
+      "selected_files": [
+        "038.png",
+        "045.png"
+      ],
+      "selected_original_sizes": [
+        [
+          600,
+          600
+        ],
+        [
+          600,
+          600
+        ]
+      ],
+      "selected_azimuth_diff_deg": 179.96,
+      "input_resolution_hw": [
+        518,
+        518
+      ],
+      "run_tag": "fine_octopus_2v518_hybrid_h32",
+      "input_files_masked": [
+        "38_038.png",
+        "45_045.png"
+      ],
+      "per_view": [
+        {
+          "view": 0,
+          "stem": "view00_38_038",
+          "source_index": 38,
+          "source_file": "038.png",
+          "masked_pixels": 20430,
+          "valid_depth_pixels": 20430,
+          "depth_z_valid_min": 8.76877498626709,
+          "depth_z_valid_median": 11.291662216186523,
+          "depth_z_valid_max": 14.132891654968262,
+          "conf_valid_mean": 12.53941822052002,
+          "metric_scaling_factor": 6.261368274688721
+        },
+        {
+          "view": 1,
+          "stem": "view01_45_045",
+          "source_index": 45,
+          "source_file": "045.png",
+          "masked_pixels": 18205,
+          "valid_depth_pixels": 18205,
+          "depth_z_valid_min": 9.049320220947266,
+          "depth_z_valid_median": 11.683834075927734,
+          "depth_z_valid_max": 13.570199012756348,
+          "conf_valid_mean": 2.4370641708374023,
+          "metric_scaling_factor": 6.261368274688721
+        }
+      ],
+      "valid_pixels": 38635,
+      "inference_s": 38.6,
+      "runtime_total_s": 441.2,
+      "model_load_s": 213.4,
+      "ram_peak_ws_mb": 5977.0,
+      "vram_torch_max_allocated_mib": 3232.4,
+      "vram_torch_max_reserved_mib": 3516.0,
+      "gpu_used_baseline_mib": 375,
+      "gpu_used_min_mib_sampled": 331,
+      "gpu_total_used_peak_mib_sampled": 3870,
+      "gpu_total_used_peak_delta_over_baseline_mib": 3495,
+      "gpu_total_used_peak_delta_over_min_mib": 3539,
+      "gpu_note": "run-start GPU use can include other workers; sampled device peak minus sampled minimum is the available estimate. See runtime.json.",
+      "baseline": {
+        "views_used": 51,
+        "web_bytes": 2929320,
+        "web_faces": 60000,
+        "web_vertices": 66880,
+        "encoding": "texture:(1024, 351) RGB",
+        "source_bytes": 12687280,
+        "source_faces": 167336,
+        "source_vertices": 498045,
+        "origin": "shared _shared/baseline (web-optimized copy)",
+        "asset": "baseline_fine_octopus.glb"
+      },
+      "site_assets": {
+        "mapanything_glb": "assets/mapanything_fine_octopus_2v518.glb",
+        "baseline_glb": "assets/baseline_fine_octopus.glb"
+      },
+      "depth_pngs": [
+        "assets/depth/fine_octopus_view0.png",
+        "assets/depth/fine_octopus_view1.png"
+      ],
+      "honest_read": "Only 20,430 + 18,205 pixels (about 7% of the two 518\u00d7518 inputs) were valid. The result is an almost white, paper-thin lacy silhouette with large holes along the arms \u2014 it reads as a flattened, broken sheet rather than the brown 3D octopus; the opposite view is not fused into it and there is no sucker/detail recovery. The baseline is a complete brown octopus with surface detail. Web GLB is 1.90 MB (69,230 triangles, 38,152 vertices).",
+      "flag": "badf",
+      "flag_label": "washed-out lacy sheet",
+      "ma_orbit": null,
+      "outcome": "ok",
+      "glb_bytes": 1901468,
+      "glb_mb": 1.9,
+      "ply_bytes": 618402,
+      "ply_mb": 0.62,
+      "mesh_vertices": 38152,
+      "mesh_faces": 69230,
+      "original_full_mesh_vertices": 38152,
+      "original_full_mesh_faces": 69230,
+      "glb_simplified": false,
+      "glb_size_budget": {
+        "applied": false,
+        "max_glb_mb": 0.0,
+        "estimated_input_bytes": 2049016,
+        "original_faces": 69230,
+        "original_vertices": 38152,
+        "final_estimated_bytes": 2049016,
+        "actual_glb_bytes": 1901468
+      },
+      "bbox_extent": [
+        12.768260955810547,
+        9.818879127502441,
+        10.983773231506348
+      ]
+    },
+    {
+      "scene": "fine_plant",
+      "selection_method": "2 views roughly opposite around the ring, chosen from cameras/camera_models.json azimuths (active registered views); masked inputs",
+      "available_images": 45,
+      "available_masks": 45,
+      "registered_active_views": 45,
+      "selected_indices": [
+        2,
+        13
+      ],
+      "selected_files": [
+        "002.png",
+        "013.png"
+      ],
+      "selected_original_sizes": [
+        [
+          450,
+          450
+        ],
+        [
+          450,
+          450
+        ]
+      ],
+      "selected_azimuth_diff_deg": 179.79,
+      "input_resolution_hw": [
+        518,
+        518
+      ],
+      "run_tag": "fine_plant_2v518_hybrid_h32",
+      "input_files_masked": [
+        "02_002.png",
+        "13_013.png"
+      ],
+      "per_view": [
+        {
+          "view": 0,
+          "stem": "view00_02_002",
+          "source_index": 2,
+          "source_file": "002.png",
+          "masked_pixels": 54187,
+          "valid_depth_pixels": 54187,
+          "depth_z_valid_min": 2.058093547821045,
+          "depth_z_valid_median": 3.073073625564575,
+          "depth_z_valid_max": 4.968318939208984,
+          "conf_valid_mean": 1.5387699604034424,
+          "metric_scaling_factor": 1.7526127099990845
+        },
+        {
+          "view": 1,
+          "stem": "view01_13_013",
+          "source_index": 13,
+          "source_file": "013.png",
+          "masked_pixels": 51310,
+          "valid_depth_pixels": 51310,
+          "depth_z_valid_min": 2.098641872406006,
+          "depth_z_valid_median": 3.003037452697754,
+          "depth_z_valid_max": 5.093748569488525,
+          "conf_valid_mean": 1.0522823333740234,
+          "metric_scaling_factor": 1.7526127099990845
+        }
+      ],
+      "valid_pixels": 105497,
+      "inference_s": 72.3,
+      "runtime_total_s": 356.7,
+      "model_load_s": 262.3,
+      "ram_peak_ws_mb": 5795.1,
+      "vram_torch_max_allocated_mib": 3232.4,
+      "vram_torch_max_reserved_mib": 3516.0,
+      "gpu_used_baseline_mib": 2408,
+      "gpu_used_min_mib_sampled": 301,
+      "gpu_total_used_peak_mib_sampled": 3868,
+      "gpu_total_used_peak_delta_over_baseline_mib": 1460,
+      "gpu_total_used_peak_delta_over_min_mib": 3567,
+      "gpu_note": "run-start GPU use can include other workers; sampled device peak minus sampled minimum is the available estimate. See runtime.json.",
+      "baseline": {
+        "views_used": 45,
+        "web_bytes": 1683068,
+        "web_faces": 45122,
+        "web_vertices": 40608,
+        "encoding": "texture:(1024, 382) RGB",
+        "source_bytes": 4393288,
+        "source_faces": 45122,
+        "source_vertices": 134457,
+        "origin": "shared _shared/baseline (web-optimized copy)",
+        "asset": "baseline_fine_plant.glb"
+      },
+      "site_assets": {
+        "mapanything_glb": "assets/mapanything_fine_plant_2v518.glb",
+        "baseline_glb": "assets/baseline_fine_plant.glb"
+      },
+      "depth_pngs": [
+        "assets/depth/fine_plant_view0.png",
+        "assets/depth/fine_plant_view1.png"
+      ],
+      "honest_read": "MapAnything gives an upright, recognisable potted plant on its wooden stand, but the foliage is pale and lacy, the whole surface is a single thin sheet with torn edges, and black scraps float below and to the right. In this viewer the shared baseline GLB is stored upside-down relative to Y-up (pot and stand appear above the leaves at the default orbit); its geometry is complete and textured, so use orbit or the TripoSR showcase to see it upright. Web GLB is 5.15 MB (186,238 triangles, 103,860 vertices), unsimplified.",
+      "flag": "warnf",
+      "flag_label": "single-side + inverted baseline",
+      "ma_orbit": null,
+      "outcome": "ok",
+      "glb_bytes": 5145396,
+      "glb_mb": 5.15,
+      "ply_bytes": 1688195,
+      "ply_mb": 1.69,
+      "mesh_vertices": 103860,
+      "mesh_faces": 186238,
+      "original_full_mesh_vertices": 103860,
+      "original_full_mesh_faces": 186238,
+      "glb_simplified": false,
+      "glb_size_budget": {
+        "applied": false,
+        "max_glb_mb": 0.0,
+        "estimated_input_bytes": 5292936,
+        "original_faces": 186238,
+        "original_vertices": 103860,
+        "final_estimated_bytes": 5292936,
+        "actual_glb_bytes": 5145396
+      },
+      "bbox_extent": [
+        3.179931640625,
+        2.677459239959717,
+        2.910116195678711
+      ]
+    },
+    {
+      "scene": "dinoRing",
+      "selection_method": "2 views roughly opposite around the ring, chosen from cameras/camera_models.json azimuths (active registered views); masked inputs",
+      "available_images": 48,
+      "available_masks": 48,
+      "registered_active_views": 48,
+      "selected_indices": [
+        1,
+        24
+      ],
+      "selected_files": [
+        "dinoR0002.png",
+        "dinoR0025.png"
+      ],
+      "selected_original_sizes": [
+        [
+          640,
+          480
+        ],
+        [
+          640,
+          480
+        ]
+      ],
+      "selected_azimuth_diff_deg": 179.89,
+      "input_resolution_hw": [
+        392,
+        518
+      ],
+      "run_tag": "dinoRing_2v518_hybrid_h32",
+      "input_files_masked": [
+        "01_dinoR0002.png",
+        "24_dinoR0025.png"
+      ],
+      "per_view": [
+        {
+          "view": 0,
+          "stem": "view00_01_dinoR0002",
+          "source_index": 1,
+          "source_file": "dinoR0002.png",
+          "masked_pixels": 83975,
+          "valid_depth_pixels": 83975,
+          "depth_z_valid_min": 2.7119600772857666,
+          "depth_z_valid_median": 3.3082449436187744,
+          "depth_z_valid_max": 4.450437068939209,
+          "conf_valid_mean": 1.5162769556045532,
+          "metric_scaling_factor": 2.279799461364746
+        },
+        {
+          "view": 1,
+          "stem": "view01_24_dinoR0025",
+          "source_index": 24,
+          "source_file": "dinoR0025.png",
+          "masked_pixels": 94611,
+          "valid_depth_pixels": 94611,
+          "depth_z_valid_min": 2.524059534072876,
+          "depth_z_valid_median": 2.894516706466675,
+          "depth_z_valid_max": 4.027515888214111,
+          "conf_valid_mean": 1.0004942417144775,
+          "metric_scaling_factor": 2.279799461364746
+        }
+      ],
+      "valid_pixels": 178586,
+      "inference_s": 45.6,
+      "runtime_total_s": 269.3,
+      "model_load_s": 192.2,
+      "ram_peak_ws_mb": 5322.2,
+      "vram_torch_max_allocated_mib": 3067.0,
+      "vram_torch_max_reserved_mib": 3240.0,
+      "gpu_used_baseline_mib": 325,
+      "gpu_used_min_mib_sampled": 277,
+      "gpu_total_used_peak_mib_sampled": 3863,
+      "gpu_total_used_peak_delta_over_baseline_mib": 3538,
+      "gpu_total_used_peak_delta_over_min_mib": 3586,
+      "gpu_note": "run-start GPU use can include other workers; sampled device peak minus sampled minimum is the available estimate. See runtime.json.",
+      "baseline": {
+        "views_used": 48,
+        "web_bytes": 1953964,
+        "web_faces": 64999,
+        "web_vertices": 32578,
+        "encoding": "vertex-colour (COLOR_0), no texture",
+        "source_bytes": 51371308,
+        "source_faces": 675985,
+        "source_vertices": 2027961,
+        "origin": "shared _shared/baseline (web-optimized copy)",
+        "asset": "baseline_dinoRing.glb"
+      },
+      "site_assets": {
+        "mapanything_glb": "assets/mapanything_dinoRing_2v518.glb",
+        "baseline_glb": "assets/baseline_dinoRing.glb"
+      },
+      "depth_pngs": [
+        "assets/depth/dinoRing_view0.png",
+        "assets/depth/dinoRing_view1.png"
+      ],
+      "honest_read": "A large off-white, spiky fan or shell that echoes the dinosaur\u2019s frill and back plates, but is heavily washed out and hard to read as the full animal: torn edges, black scraps and floating fragments surround one side only; the opposite view is not fused in. The baseline is a coherent cream dinosaur with body and legs. Web GLB was quadric-simplified from 347,590 to 211,999 triangles (61%) to stay within the 6 MB budget.",
+      "flag": "warnf",
+      "flag_label": "washed-out single sheet",
+      "ma_orbit": null,
+      "outcome": "ok",
+      "glb_bytes": 5608896,
+      "glb_mb": 5.61,
+      "ply_bytes": 2857619,
+      "ply_mb": 2.86,
+      "mesh_vertices": 109373,
+      "mesh_faces": 211999,
+      "original_full_mesh_vertices": 177906,
+      "original_full_mesh_faces": 347590,
+      "glb_simplified": true,
+      "glb_size_budget": {
+        "applied": true,
+        "max_glb_mb": 6.0,
+        "estimated_input_bytes": 9302448,
+        "original_faces": 347590,
+        "original_vertices": 177906,
+        "target_faces": 211999,
+        "ratio": 0.6099,
+        "final_faces": 211999,
+        "method": "fast_simplification.simplify (quadric, agg=7), per view; colors copied from nearest original vertex (cKDTree); smooth normals recomputed by trimesh",
+        "final_estimated_bytes": 5756432,
+        "actual_glb_bytes": 5608896
+      },
+      "bbox_extent": [
+        4.769835472106934,
+        3.7564358711242676,
+        1.7812154293060303
+      ]
+    },
+    {
+      "scene": "fine_fence",
+      "selection_method": "2 views roughly opposite around the ring, chosen from cameras/camera_models.json azimuths (active registered views); masked inputs",
+      "available_images": 53,
+      "available_masks": 53,
+      "registered_active_views": 53,
+      "selected_indices": [
+        17,
+        45
+      ],
+      "selected_files": [
+        "017.png",
+        "045.png"
+      ],
+      "selected_original_sizes": [
+        [
+          600,
+          600
+        ],
+        [
+          600,
+          600
+        ]
+      ],
+      "selected_azimuth_diff_deg": 179.64,
+      "input_resolution_hw": [
+        518,
+        518
+      ],
+      "run_tag": "fine_fence_2v518_hybrid_h32",
+      "input_files_masked": [
+        "17_017.png",
+        "45_045.png"
+      ],
+      "per_view": [
+        {
+          "view": 0,
+          "stem": "view00_17_017",
+          "source_index": 17,
+          "source_file": "017.png",
+          "masked_pixels": 69059,
+          "valid_depth_pixels": 69059,
+          "depth_z_valid_min": 1.241377592086792,
+          "depth_z_valid_median": 1.9286985397338867,
+          "depth_z_valid_max": 4.135808944702148,
+          "conf_valid_mean": 3.0126192569732666,
+          "metric_scaling_factor": 1.7534065246582031
+        },
+        {
+          "view": 1,
+          "stem": "view01_45_045",
+          "source_index": 45,
+          "source_file": "045.png",
+          "masked_pixels": 14464,
+          "valid_depth_pixels": 14464,
+          "depth_z_valid_min": 2.467468738555908,
+          "depth_z_valid_median": 3.3328771591186523,
+          "depth_z_valid_max": 4.732085227966309,
+          "conf_valid_mean": 1.223198413848877,
+          "metric_scaling_factor": 1.7534065246582031
+        }
+      ],
+      "valid_pixels": 83523,
+      "inference_s": 39.8,
+      "runtime_total_s": 228.2,
+      "model_load_s": 171.7,
+      "ram_peak_ws_mb": 6593.1,
+      "vram_torch_max_allocated_mib": 3232.4,
+      "vram_torch_max_reserved_mib": 3516.0,
+      "gpu_used_baseline_mib": 277,
+      "gpu_used_min_mib_sampled": 277,
+      "gpu_total_used_peak_mib_sampled": 3881,
+      "gpu_total_used_peak_delta_over_baseline_mib": 3604,
+      "gpu_total_used_peak_delta_over_min_mib": 3604,
+      "gpu_note": "run-start GPU use can include other workers; sampled device peak minus sampled minimum is the available estimate. See runtime.json.",
+      "baseline": {
+        "views_used": 32,
+        "web_bytes": 1152012,
+        "web_faces": 59340,
+        "web_vertices": 20565,
+        "encoding": "texture (WebP baseColor, max 1024 px)",
+        "source_bytes": 143364100,
+        "source_faces": 1951094,
+        "source_vertices": 5853282,
+        "origin": "built locally from the scene final/object_display.glb with shared build_glb.mjs --faces 60000 --tex 1024 --quality 82 --sloppy 1 (topology-aware simplification stalled at 286,053 faces / 17.3 MB; sloppy mode reached 59,340 faces, 1.15 MB)",
+        "asset": "baseline_fine_fence.glb",
+        "base_orbit": "60deg 75deg auto"
+      },
+      "site_assets": {
+        "mapanything_glb": "assets/mapanything_fine_fence_2v518.glb",
+        "baseline_glb": "assets/baseline_fine_fence.glb"
+      },
+      "depth_pngs": [
+        "assets/depth/fine_fence_view0.png",
+        "assets/depth/fine_fence_view1.png"
+      ],
+      "honest_read": "Recognizable diagonal ornamental fence panel with its end post, but bleached pale grey/white (the source is dark green) and only a thin single-side sheet; stray dark shadow/grass blobs sit on the ground plane around it and the second view adds little. Web GLB is 4.09 MB (148,482 triangles, 82,296 vertices), unsimplified. The baseline was built locally with the shared tooling in sloppy mode from the 143.4 MB / 1,951,094-face source to 59,340 faces / 1.15 MB, shown at 60\u00b0 orbit as a complete dark-green panel.",
+      "flag": "warnf",
+      "flag_label": "bleached single sheet",
+      "ma_orbit": null,
+      "outcome": "ok",
+      "glb_bytes": 4088532,
+      "glb_mb": 4.09,
+      "ply_bytes": 1336610,
+      "ply_mb": 1.34,
+      "mesh_vertices": 82296,
+      "mesh_faces": 148482,
+      "original_full_mesh_vertices": 82296,
+      "original_full_mesh_faces": 148482,
+      "glb_simplified": false,
+      "glb_size_budget": {
+        "applied": false,
+        "max_glb_mb": 6.0,
+        "estimated_input_bytes": 4236072,
+        "original_faces": 148482,
+        "original_vertices": 82296,
+        "final_estimated_bytes": 4236072,
+        "actual_glb_bytes": 4088532
+      },
+      "bbox_extent": [
+        2.829498052597046,
+        2.834054470062256,
+        3.071967124938965
+      ]
+    },
+    {
+      "scene": "fine_flower",
+      "selection_method": "2 views roughly opposite around the ring, chosen from cameras/camera_models.json azimuths (active registered views); masked inputs",
+      "available_images": 60,
+      "available_masks": 60,
+      "registered_active_views": 60,
+      "selected_indices": [
+        30,
+        40
+      ],
+      "selected_files": [
+        "030.png",
+        "040.png"
+      ],
+      "selected_original_sizes": [
+        [
+          1200,
+          800
+        ],
+        [
+          1200,
+          800
+        ]
+      ],
+      "selected_azimuth_diff_deg": 178.64,
+      "input_resolution_hw": [
+        336,
+        518
+      ],
+      "run_tag": "fine_flower_2v518_hybrid_h32",
+      "input_files_masked": [
+        "30_030.png",
+        "40_040.png"
+      ],
+      "per_view": [
+        {
+          "view": 0,
+          "stem": "view00_30_030",
+          "source_index": 30,
+          "source_file": "030.png",
+          "masked_pixels": 22302,
+          "valid_depth_pixels": 22302,
+          "depth_z_valid_min": 5.380823135375977,
+          "depth_z_valid_median": 6.752708911895752,
+          "depth_z_valid_max": 10.813362121582031,
+          "conf_valid_mean": 2.049835681915283,
+          "metric_scaling_factor": 4.061346054077148
+        },
+        {
+          "view": 1,
+          "stem": "view01_40_040",
+          "source_index": 40,
+          "source_file": "040.png",
+          "masked_pixels": 19951,
+          "valid_depth_pixels": 19951,
+          "depth_z_valid_min": 5.53950309753418,
+          "depth_z_valid_median": 7.006254196166992,
+          "depth_z_valid_max": 11.63726806640625,
+          "conf_valid_mean": 1.5801159143447876,
+          "metric_scaling_factor": 4.061346054077148
+        }
+      ],
+      "valid_pixels": 42253,
+      "inference_s": 35.7,
+      "runtime_total_s": 2310.7,
+      "model_load_s": 2249.9,
+      "ram_peak_ws_mb": 3971.1,
+      "vram_torch_max_allocated_mib": 2993.9,
+      "vram_torch_max_reserved_mib": 3228.0,
+      "gpu_used_baseline_mib": 1221,
+      "gpu_used_min_mib_sampled": 2,
+      "gpu_total_used_peak_mib_sampled": 3902,
+      "gpu_total_used_peak_delta_over_baseline_mib": 2681,
+      "gpu_total_used_peak_delta_over_min_mib": 3900,
+      "gpu_note": "run-start GPU use can include other workers; sampled device peak minus sampled minimum is the available estimate. See runtime.json.",
+      "baseline": {
+        "views_used": 60,
+        "web_bytes": 7003988,
+        "web_faces": 248160,
+        "web_vertices": 116757,
+        "encoding": "texture (WebP baseColor, max 1024 px)",
+        "source_bytes": 176012328,
+        "source_faces": 2379158,
+        "source_vertices": 7137474,
+        "origin": "built locally from the scene final/object_display.glb with shared build_glb.mjs --faces 250000 --tex 1024 --quality 82 --sloppy 1 (topology-aware simplification stalled at 489,947 faces / 30.6 MB; sloppy 60k lost flower color, so 250k target / 7.00 MB was used; appears browner/less detailed than unsimplified baseline)",
+        "asset": "baseline_fine_flower.glb",
+        "base_orbit": "60deg 75deg auto"
+      },
+      "site_assets": {
+        "mapanything_glb": "assets/mapanything_fine_flower_2v518.glb",
+        "baseline_glb": "assets/baseline_fine_flower.glb"
+      },
+      "depth_pngs": [
+        "assets/depth/fine_flower_view0.png",
+        "assets/depth/fine_flower_view1.png"
+      ],
+      "honest_read": "MapAnything gives a clearly recognisable pink flower bouquet with pale green stems and leaves, but only as one thin, lacy sheet with torn gaps, some black specks and no fused back side. Web GLB is 2.01 MB (71,496 triangles, 41,229 vertices), unsimplified. The baseline was built locally with shared tooling in sloppy mode; topology-aware simplification stalled at 489,947 faces / 30.6 MB, and the 60k sloppy version lost the blossoms, so a 250k sloppy target (248,160 faces / 7.00 MB) was used. It appears dull brown at 60\u00b0 orbit because most pink texture detail is lost in that aggressive reduction; the unsimplified baseline is pink.",
+      "flag": "warnf",
+      "flag_label": "single-side bouquet; degraded baseline",
+      "ma_orbit": null,
+      "outcome": "ok",
+      "glb_bytes": 2014816,
+      "glb_mb": 2.01,
+      "ply_bytes": 676290,
+      "ply_mb": 0.68,
+      "mesh_vertices": 41229,
+      "mesh_faces": 71496,
+      "original_full_mesh_vertices": 41229,
+      "original_full_mesh_faces": 71496,
+      "glb_simplified": false,
+      "glb_size_budget": {
+        "applied": false,
+        "max_glb_mb": 6.0,
+        "estimated_input_bytes": 2162364,
+        "original_faces": 71496,
+        "original_vertices": 41229,
+        "final_estimated_bytes": 2162364,
+        "actual_glb_bytes": 2014816
+      },
+      "bbox_extent": [
+        9.524658203125,
+        5.729775428771973,
+        7.56231689453125
+      ]
+    }
+  ],
+  "baselines_by_scene": {
+    "templeRing": {
+      "views_used": 47,
+      "web_bytes": 1952752,
+      "web_faces": 64979,
+      "web_vertices": 32551,
+      "encoding": "vertex-colour (COLOR_0), no texture",
+      "source_bytes": 61913056,
+      "source_faces": 819427,
+      "source_vertices": 2458281,
+      "origin": "shared _shared/baseline (web-optimized copy)",
+      "asset": "baseline_templeRing.glb"
+    },
+    "bust": {
+      "views_used": 47,
+      "web_bytes": 2182604,
+      "web_faces": 60000,
+      "web_vertices": 54537,
+      "encoding": "texture:(1024, 354) RGB",
+      "source_bytes": 14771624,
+      "source_faces": 160784,
+      "source_vertices": 480668,
+      "origin": "shared _shared/baseline (web-optimized copy)",
+      "asset": "baseline_bust.glb"
+    },
+    "ganesha": {
+      "views_used": 55,
+      "web_bytes": 3096844,
+      "web_faces": 59996,
+      "web_vertices": 70850,
+      "encoding": "texture:(1024, 303) RGB",
+      "source_bytes": 25226172,
+      "source_faces": 342530,
+      "source_vertices": 1024488,
+      "origin": "shared _shared/baseline (web-optimized copy)",
+      "asset": "baseline_ganesha.glb"
+    },
+    "fine_octopus": {
+      "views_used": 51,
+      "web_bytes": 2929320,
+      "web_faces": 60000,
+      "web_vertices": 66880,
+      "encoding": "texture:(1024, 351) RGB",
+      "source_bytes": 12687280,
+      "source_faces": 167336,
+      "source_vertices": 498045,
+      "origin": "shared _shared/baseline (web-optimized copy)",
+      "asset": "baseline_fine_octopus.glb"
+    },
+    "fine_plant": {
+      "views_used": 45,
+      "web_bytes": 1683068,
+      "web_faces": 45122,
+      "web_vertices": 40608,
+      "encoding": "texture:(1024, 382) RGB",
+      "source_bytes": 4393288,
+      "source_faces": 45122,
+      "source_vertices": 134457,
+      "origin": "shared _shared/baseline (web-optimized copy)",
+      "asset": "baseline_fine_plant.glb"
+    },
+    "dinoRing": {
+      "views_used": 48,
+      "web_bytes": 1953964,
+      "web_faces": 64999,
+      "web_vertices": 32578,
+      "encoding": "vertex-colour (COLOR_0), no texture",
+      "source_bytes": 51371308,
+      "source_faces": 675985,
+      "source_vertices": 2027961,
+      "origin": "shared _shared/baseline (web-optimized copy)",
+      "asset": "baseline_dinoRing.glb"
+    },
+    "fine_dino_skull": {
+      "views_used": 66,
+      "web_bytes": 9574656,
+      "web_faces": 154302,
+      "web_vertices": 236720,
+      "encoding": "texture:(1024, 347) RGB (WebP baseColor)",
+      "source_bytes": 65428024,
+      "source_faces": 866016,
+      "source_vertices": 2586676,
+      "origin": "reused showcase/triposr/site/baseline/fine_dino_skull.glb (built with shared tooling; quadric simplification stopped at 154,302 faces with target 60,000, error 0.002)",
+      "asset": "baseline_fine_dino_skull.glb"
+    },
+    "fine_fence": {
+      "views_used": 32,
+      "web_bytes": 1152012,
+      "web_faces": 59340,
+      "web_vertices": 20565,
+      "encoding": "texture (WebP baseColor, max 1024 px)",
+      "source_bytes": 143364100,
+      "source_faces": 1951094,
+      "source_vertices": 5853282,
+      "origin": "built locally from the scene final/object_display.glb with shared build_glb.mjs --faces 60000 --tex 1024 --quality 82 --sloppy 1 (topology-aware simplification stalled at 286,053 faces / 17.3 MB; sloppy mode reached 59,340 faces, 1.15 MB)",
+      "asset": "baseline_fine_fence.glb",
+      "base_orbit": "60deg 75deg auto"
+    },
+    "fine_flower": {
+      "views_used": 60,
+      "web_bytes": 7003988,
+      "web_faces": 248160,
+      "web_vertices": 116757,
+      "encoding": "texture (WebP baseColor, max 1024 px)",
+      "source_bytes": 176012328,
+      "source_faces": 2379158,
+      "source_vertices": 7137474,
+      "origin": "built locally from the scene final/object_display.glb with shared build_glb.mjs --faces 250000 --tex 1024 --quality 82 --sloppy 1 (topology-aware simplification stalled at 489,947 faces / 30.6 MB; sloppy 60k lost flower color, so 250k target / 7.00 MB was used; appears browner/less detailed than unsimplified baseline)",
+      "asset": "baseline_fine_flower.glb",
+      "base_orbit": "60deg 75deg auto"
+    }
+  },
   "failed_attempts": [
     {
       "tag": "templeRing_2v518_fp16 (attempt A: all-fp16 weights, no input casting)",
@@ -713,14 +3079,16 @@
     "depth_pngs": "assets/depth/*.png"
   },
   "caveats": [
-    "Reduced-budget settings only: 2 views at 518x392 or 4 views at 392x294; 47-view runs, native-518 multi-view, and a second scene were not attempted.",
+    "Reduced-budget settings only: 2 views per scene (native 518 mapping) plus two templeRing 4-view runs at 392x294. Full 47-view / all-view MapAnything runs were not attempted.",
+    "Additional scenes use 2 views roughly opposite around the ring (~179-180 deg azimuth difference from camera_models.json); opposite views share little pixel overlap, so some outputs are single-side sheets or separate shells. Visual outcomes are noted per scene in scenes_2v518.",
     "All-fp16 and fp16-heads variants produced all-NaN dense outputs; only fp16 backbone + fp32 geometric encoders + fp32 heads produced finite results.",
     "Two upstream fp32-only assumptions patched in memory in scripts/run_inference.py; cloned repo untouched.",
-    "2-view 518 run: raw inference completed (33.8 s, 0 NaN); saving crashed on a PNG colorize bug after raw_forward.pt was saved; offline postprocess_from_raw.py produced npz/PNG outputs; error retained in runtime.json.",
-    "4-view 90-degree spacing produced disconnected shells; 4-view ~30-degree arc produced overlapping sheets and black streak artifacts; no fusion/alignment exists.",
-    "No quantitative accuracy or metric-scale validation; visual comparison only. Baseline web GLB is a web-optimized 65k-face derivative of the 47-view source mesh.",
+    "templeRing 2-view 518 run: raw inference completed (33.8 s, 0 NaN); saving crashed on a PNG colorize bug after raw_forward.pt was saved; offline postprocess_from_raw.py produced npz/PNG outputs; error retained in runtime.json. New scenes ran with the fixed save path (no offline recovery needed).",
+    "templeRing 4-view 90-degree spacing produced disconnected shells; 4-view ~30-degree arc produced overlapping sheets and black streak artifacts; no fusion/alignment exists.",
+    "No quantitative accuracy or metric-scale validation; visual comparison only. Baselines are pre-existing thesis pipeline outputs, web-optimized separately per scene (shared copies, triposr-site copy for fine_dino_skull, or locally simplified with shared tooling where noted).",
     "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True is unsupported on Windows (warning) and offered no benefit.",
-    "Only templeRing was run; raw input photos and raw checkpoint tensors are not published on the site.",
-    "runtime.json records were rewritten as strict JSON after the runs (non-finite floats -> null, integer NaN counts retained); log/record meaning unchanged."
+    "New scenes ran while other workers used the GPU; run-start GPU memory is not a clean idle baseline, so sampled device peak minus sampled minimum is the available delta estimate alongside torch allocated/reserved.",
+    "Raw input photos, masked input frames, raw predictions and checkpoint tensors are not published on the site.",
+    "runtime.json records are strict JSON (non-finite floats -> null, integer NaN counts retained)."
   ]
 }

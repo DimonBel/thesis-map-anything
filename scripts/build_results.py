@@ -129,6 +129,82 @@ def main():
         },
     ]
 
+    # --- Additional scenes: established hybrid-precision 2-view run (opposite views) ---
+    added_order = ["bust", "ganesha", "fine_dino_skull", "fine_octopus", "fine_plant", "dinoRing", "fine_fence", "fine_flower"]
+    baseline_meta = json.loads((ROOT / "work" / "baseline_meta.json").read_text(encoding="utf-8"))
+    selection = json.loads((ROOT / "work" / "scene_view_selection.json").read_text(encoding="utf-8"))
+    notes_path = ROOT / "work" / "scene_notes.json"
+    scene_notes = json.loads(notes_path.read_text(encoding="utf-8")) if notes_path.exists() else {}
+    scenes = []
+    added_runs = []
+    for scene in added_order:
+        tag = f"{scene}_2v518_hybrid_h32"
+        rt_path = OUT / tag / "runtime.json"
+        if not rt_path.exists():
+            continue
+        rt = json.loads(rt_path.read_text(encoding="utf-8"))
+        ex_path = OUT / tag / "export" / "export_stats.json"
+        ex = json.loads(ex_path.read_text(encoding="utf-8")) if ex_path.exists() else None
+        valid = sum(int(v.get("valid_depth_pixels") or 0) for v in rt.get("views", []))
+        sel = selection.get(scene, {})
+        note = scene_notes.get(scene, {})
+        entry = {
+            "scene": scene,
+            "selection_method": "2 views roughly opposite around the ring, chosen from cameras/camera_models.json azimuths (active registered views); masked inputs",
+            "available_images": sel.get("available_images"),
+            "available_masks": sel.get("available_masks"),
+            "registered_active_views": sel.get("registered_active_views"),
+            "selected_indices": sel.get("selected_indices"),
+            "selected_files": sel.get("selected_files"),
+            "selected_original_sizes": sel.get("selected_original_sizes"),
+            "selected_azimuth_diff_deg": sel.get("selected_azimuth_diff_deg"),
+            "input_resolution_hw": rt.get("input_resolution_hw"),
+            "run_tag": tag,
+            "input_files_masked": rt.get("input_files"),
+            "per_view": rt.get("views"),
+            "valid_pixels": valid,
+            "inference_s": rt.get("inference_s"),
+            "runtime_total_s": rt.get("runtime_total_s"),
+            "model_load_s": rt.get("model_load_s"),
+            "ram_peak_ws_mb": rt.get("ram_peak_ws_mb"),
+            "vram_torch_max_allocated_mib": rt.get("vram_torch_max_allocated_mib"),
+            "vram_torch_max_reserved_mib": rt.get("vram_torch_max_reserved_mib"),
+            "gpu_used_baseline_mib": rt.get("gpu_used_baseline_mib"),
+            "gpu_used_min_mib_sampled": rt.get("gpu_used_min_mib_sampled"),
+            "gpu_total_used_peak_mib_sampled": rt.get("gpu_total_used_peak_mib_sampled"),
+            "gpu_total_used_peak_delta_over_baseline_mib": rt.get("gpu_total_used_peak_delta_over_baseline_mib"),
+            "gpu_total_used_peak_delta_over_min_mib": rt.get("gpu_total_used_peak_delta_over_min_mib"),
+            "gpu_note": "run-start GPU use can include other workers; sampled device peak minus sampled minimum is the available estimate. See runtime.json.",
+            "baseline": baseline_meta.get(scene),
+            "site_assets": {"mapanything_glb": f"assets/mapanything_{scene}_2v518.glb", "baseline_glb": f"assets/baseline_{scene}.glb"},
+            "depth_pngs": [f"assets/depth/{scene}_view{i}.png" for i in range(len(rt.get("views", []))) if (ROOT / "site" / "assets" / "depth" / f"{scene}_view{i}.png").exists()],
+            "honest_read": note.get("read", ""),
+            "flag": note.get("flag", "warnf"),
+            "flag_label": note.get("flag_label", "see notes"),
+            "ma_orbit": note.get("ma_orbit"),
+        }
+        if ex is not None and valid > 0:
+            added_runs.append(compact_run(
+                tag, "scene_2v518", "ok",
+                f"Additional scene {scene}: 2 opposite masked views from camera azimuths, native 518 mapping -> {rt.get('input_resolution_hw')}, hybrid fp16 backbone + fp32 geometric encoders/heads; finite outputs, completed end-to-end."
+                + (" GLB simplified with fast_simplification to stay within 6 MB budget." if ex.get("glb_size_budget", {}).get("applied") else ""),
+            ))
+            entry.update({
+                "outcome": "ok",
+                "glb_bytes": ex.get("glb_bytes"), "glb_mb": ex.get("glb_mb"),
+                "ply_bytes": ex.get("ply_bytes"), "ply_mb": ex.get("ply_mb"),
+                "mesh_vertices": ex.get("total_mesh_vertices"), "mesh_faces": ex.get("total_mesh_faces"),
+                "original_full_mesh_vertices": ex.get("original_full_mesh_vertices"),
+                "original_full_mesh_faces": ex.get("original_full_mesh_faces"),
+                "glb_simplified": bool(ex.get("glb_size_budget", {}).get("applied")),
+                "glb_size_budget": ex.get("glb_size_budget"),
+                "bbox_extent": ex.get("bbox_extent"),
+            })
+        else:
+            entry.update({"outcome": "failed" if rt.get("status") != "ok" else "no_valid_pixels"})
+        scenes.append(entry)
+    runs.extend(added_runs)
+
     results = {
         "schema": "map-anything-showcase/1",
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -138,7 +214,8 @@ def main():
             "repo_url": "https://github.com/DimonBel/thesis-map-anything",
             "project_dir": "showcase/map-anything/ (published site under site/)",
             "primary_result": "templeRing_2v518_hybrid_h32",
-            "second_scene_attempted": False,
+            "second_scene_attempted": True,
+            "scenes_2v518_added": [s["scene"] for s in scenes],
         },
         "model": {
             "name": "MapAnything (Apache 2.0)",
@@ -181,6 +258,8 @@ def main():
             "checkpoint_raw_files_published": False,
         },
         "runs": runs,
+        "scenes_2v518": scenes,
+        "baselines_by_scene": baseline_meta,
         "failed_attempts": failed,
         "baseline": {
             "name": "obj3d photogrammetry pipeline (pre-existing thesis baseline)",
@@ -219,15 +298,17 @@ def main():
             "depth_pngs": "assets/depth/*.png",
         },
         "caveats": [
-            "Reduced-budget settings only: 2 views at 518x392 or 4 views at 392x294; 47-view runs, native-518 multi-view, and a second scene were not attempted.",
+            "Reduced-budget settings only: 2 views per scene (native 518 mapping) plus two templeRing 4-view runs at 392x294. Full 47-view / all-view MapAnything runs were not attempted.",
+            "Additional scenes use 2 views roughly opposite around the ring (~179-180 deg azimuth difference from camera_models.json); opposite views share little pixel overlap, so some outputs are single-side sheets or separate shells. Visual outcomes are noted per scene in scenes_2v518.",
             "All-fp16 and fp16-heads variants produced all-NaN dense outputs; only fp16 backbone + fp32 geometric encoders + fp32 heads produced finite results.",
             "Two upstream fp32-only assumptions patched in memory in scripts/run_inference.py; cloned repo untouched.",
-            "2-view 518 run: raw inference completed (33.8 s, 0 NaN); saving crashed on a PNG colorize bug after raw_forward.pt was saved; offline postprocess_from_raw.py produced npz/PNG outputs; error retained in runtime.json.",
-            "4-view 90-degree spacing produced disconnected shells; 4-view ~30-degree arc produced overlapping sheets and black streak artifacts; no fusion/alignment exists.",
-            "No quantitative accuracy or metric-scale validation; visual comparison only. Baseline web GLB is a web-optimized 65k-face derivative of the 47-view source mesh.",
+            "templeRing 2-view 518 run: raw inference completed (33.8 s, 0 NaN); saving crashed on a PNG colorize bug after raw_forward.pt was saved; offline postprocess_from_raw.py produced npz/PNG outputs; error retained in runtime.json. New scenes ran with the fixed save path (no offline recovery needed).",
+            "templeRing 4-view 90-degree spacing produced disconnected shells; 4-view ~30-degree arc produced overlapping sheets and black streak artifacts; no fusion/alignment exists.",
+            "No quantitative accuracy or metric-scale validation; visual comparison only. Baselines are pre-existing thesis pipeline outputs, web-optimized separately per scene (shared copies, triposr-site copy for fine_dino_skull, or locally simplified with shared tooling where noted).",
             "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True is unsupported on Windows (warning) and offered no benefit.",
-            "Only templeRing was run; raw input photos and raw checkpoint tensors are not published on the site.",
-            "runtime.json records were rewritten as strict JSON after the runs (non-finite floats -> null, integer NaN counts retained); log/record meaning unchanged.",
+            "New scenes ran while other workers used the GPU; run-start GPU memory is not a clean idle baseline, so sampled device peak minus sampled minimum is the available delta estimate alongside torch allocated/reserved.",
+            "Raw input photos, masked input frames, raw predictions and checkpoint tensors are not published on the site.",
+            "runtime.json records are strict JSON (non-finite floats -> null, integer NaN counts retained).",
         ],
     }
     # Published results must not expose local absolute paths (also applies to traceback strings).

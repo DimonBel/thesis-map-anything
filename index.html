@@ -117,6 +117,29 @@
   .tag{display:inline-block;font:700 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:6px;border:1px solid var(--line)}
   .tag.ma{color:var(--accent);border-color:rgba(242,163,58,.4)}
   .tag.bl{color:var(--accent2);border-color:rgba(111,211,255,.4)}
+  /* all-scenes comparison cards */
+  .scene-list{display:grid;gap:18px;margin-top:16px}
+  .scene-card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .scene-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:12px}
+  .scene-head h3{margin:0;font-size:19px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .scene-head .scene-meta{font-size:13px;color:var(--muted)}
+  .scene-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .scene-view{min-width:0}
+  .scene-view model-viewer{height:360px}
+  .scene-view .vcap{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:7px;line-height:1.4}
+  .scene-view .vcap b{color:var(--text);font-weight:650}
+  .badge.cyan{color:var(--accent2)}
+  .scene-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+  .scene-facts .fact{background:rgba(8,13,21,.5);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+  .scene-facts .k{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);font-weight:700}
+  .scene-facts .v{font-size:15px;font-weight:700;letter-spacing:-.005em;line-height:1.3;overflow-wrap:anywhere}
+  .scene-facts .v small{font-size:11.5px;font-weight:500;color:var(--muted)}
+  .scene-note{font-size:13.5px;color:#c3d1e2;margin:11px 0 0;line-height:1.55}
+  .scene-note b{color:var(--text)}
+  .scene-note .flag{display:inline-block;font:700 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:5px;margin-right:6px;border:1px solid var(--line)}
+  .scene-note .flag.ok{color:var(--good)}
+  .scene-note .flag.warnf{color:var(--warn)}
+  .scene-note .flag.badf{color:var(--bad)}
   /* notes */
   .gaps{counter-reset:gap;display:grid;gap:12px}
   .gap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 17px 15px 58px;position:relative;counter-increment:gap}
@@ -134,10 +157,12 @@
     .g3{grid-template-columns:1fr 1fr}
     .g4{grid-template-columns:1fr 1fr}
     .viewer-lg{height:480px}
+    .scene-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
   @media (max-width:720px){
     nav .links{display:none}
-    .g3,.g2,.g4,.vs-head,.depth-grid{grid-template-columns:1fr}
+    .g3,.g2,.g4,.vs-head,.depth-grid,.scene-pair{grid-template-columns:1fr}
+    .scene-view model-viewer{height:320px}
     .viewer-lg{height:400px}
     .viewer-md,.viewer-sm{height:340px}
     .stats{grid-template-columns:1fr 1fr}
@@ -156,6 +181,7 @@
       <a href="#depth">Depth maps</a>
       <a href="#variants">More views</a>
       <a href="#baseline">Baseline</a>
+      <a href="#scenes">All scenes</a>
       <a href="#notes">Gaps &amp; notes</a>
       <a href="#sources">Sources</a>
     </div>
@@ -164,14 +190,14 @@
 
 <header class="hero" id="top">
   <div class="wrap">
-    <div class="eyebrow"><i></i> Local inference on thesis data · templeRing</div>
+    <div class="eyebrow"><i></i> Local inference on thesis data · templeRing + 8 more scenes</div>
     <h1>Meta <em>MapAnything</em><br>on a 4 GB GPU</h1>
-    <p class="lead">A feed-forward transformer that predicts camera poses, metric depth and 3D point maps from a handful of images. We ran the Apache 2.0 checkpoint locally on masked <b>templeRing</b> frames from the thesis pipeline, exported the predictions, and placed them next to the existing 47-view photogrammetry baseline.</p>
+    <p class="lead">A feed-forward transformer that predicts camera poses, metric depth and 3D point maps from a handful of images. We ran the Apache 2.0 checkpoint locally on masked thesis frames — a deep-dive on <b>templeRing</b> plus the same 2-view recipe on <b>8 further scenes</b> — exported the predictions, and placed every MapAnything result next to its scene’s existing multi-view photogrammetry baseline.</p>
     <div class="pills">
       <span class="pill good">✓ Ran locally on thesis data</span>
       <span class="pill">facebook/map-anything-apache</span>
       <span class="pill">image-only mode · no COLMAP poses given</span>
-      <span class="pill">2–4 views</span>
+      <span class="pill">9 scenes · 2–4 views each</span>
       <span class="pill">Python 3.12 · torch 2.9.1+cu126</span>
     </div>
     <div class="sources">
@@ -381,13 +407,277 @@
   <div class="callout"><b>What this comparison shows:</b> with only 2 views and no camera inputs, MapAnything recovers a recognizable, metric-scaled 3D reading of the temple front in one 34 s pass and exports a viewer-ready 5.8 MB GLB. The 47-view photogrammetry baseline remains far more complete as an <i>isolated object</i> (all sides, clean silhouette) and its web copy is 3× smaller. The two sets of resource numbers are not apples-to-apples: MapAnything’s RAM peak is dominated by streaming the 4.9 GB F32 checkpoint on a 16 GB machine, while the baseline’s listed peaks come from per-stage stats of a different pipeline.</div>
 </section>
 
+<section id="scenes">
+  <h2><span class="num">06</span>Across the dataset — per-scene 2-view comparison</h2>
+  <p class="sub" id="scenes-intro">The same established recipe on <b>eight further thesis scenes</b>: two background-masked input frames chosen roughly opposite around the ring from the scene’s camera azimuths (178.6–180.0° apart), native <code>longest_side=518</code> mapping, image-only (no cameras/depth passed), hybrid precision (fp16 backbone, fp32 geometric encoders and heads). Every card pairs the MapAnything GLB with the scene’s web-optimized baseline GLB — shared copies for bust, ganesha, fine_octopus, fine_plant and dinoRing; the TripoSR showcase copy for fine_dino_skull; and locally built sloppy-mode baselines for fine_fence and fine_flower (see cards and §07). Both viewers auto-frame independently, so on-screen size is not a scale comparison.</p>
+  <div class="callout"><b>How to read these cards.</b> Each MapAnything result comes from <b>2 of the available views</b> and is <b>not fused/refined</b>; a baseline uses the full registered ring (typically 45–66 views) and is a pre-existing photogrammetry result. Opposite views have little pixel overlap, so some MapAnything outputs split into two separate surface sheets or miss most of the object — those outcomes are stated on each card and are not hidden. No ground-truth accuracy metric was computed.</div>
+  <!-- SCENES_BEGIN -->
+  <article class="scene-card" id="scene-bust">
+    <div class="scene-head">
+      <h3><code>bust</code> <span class="tag ma">MapAnything 2 views</span> vs <span class="tag bl">Baseline 47 views</span></h3>
+      <span class="scene-meta">selected frames: 19.jpg &amp; 41.jpg · indices 10 &amp; 35 · azimuth gap 179.97°</span>
+    </div>
+    <div class="scene-pair">
+      <div class="scene-view">
+        <div class="viewer-wrap">
+          <span class="badge good">MapAnything · Apache 2.0 · 2 views @ 336×518</span>
+          <model-viewer src="./assets/mapanything_bust_2v518.glb" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1.05" alt="MapAnything 2-view reconstruction of bust"></model-viewer>
+          <div class="viewer-hint">drag to orbit</div>
+        </div>
+        <div class="vcap"><span><b>MapAnything · 2 masked views · image-only</b> · W×H 336×518</span><span>5.55 MB GLB · 211,998 tris · 107,441 verts</span></div>
+      </div>
+      <div class="scene-view">
+        <div class="viewer-wrap">
+          <span class="badge cyan">Baseline · 47 views · 2.18 MB</span>
+          <model-viewer src="./assets/baseline_bust.glb" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1.05" alt="Baseline photogrammetry reconstruction of bust from 47 views"></model-viewer>
+          <div class="viewer-hint">drag to orbit</div>
+        </div>
+        <div class="vcap"><span><b>Baseline · 47 views photogrammetry</b> · web-optimized copy</span><span>2.18 MB GLB · 60,000 tris · texture:(1024, 354) RGB</span></div>
+      </div>
+    </div>
+    <div class="scene-facts">
+      <div class="fact"><div class="k">Valid pixels (2 views)</div><div class="v">146,766</div><div class="note" style="font-size:12px;color:var(--muted)">83,080 + 63,686 · 42.2% of 2×174,048 pixels</div></div>
+      <div class="fact"><div class="k">MapAnything mesh</div><div class="v">211,998 <small>tris</small> · 107,441 <small>verts</small> <small>quadric-simplified from 289,914 tris (73%) to fit ≤6 MB</small></div></div>
+      <div class="fact"><div class="k">Inference / total run</div><div class="v">41.3 s <small>/ 376.2 s</small></div><div class="note" style="font-size:12px;color:var(--muted)">model load 284.7 s (contended run)</div></div>
+      <div class="fact"><div class="k">Peak RAM / VRAM</div><div class="v">4,083 MB <small>RAM · 3,228 MiB reserved</small></div><div class="note" style="font-size:12px;color:var(--muted)">2,994 MiB torch allocated; device peak 3,865 MiB = +3,395 MiB over sampled min (run-start 3,335 MiB included another worker; sampled min 470 MiB)</div></div>
+    </div>
+    <p class="scene-note"><span class="flag warnf">single-side sheets</span><b>Read:</b> Two photo-coloured sheets of the same person: the front face and shoulders (view 0) and a back-of-head/oblique view (view 1). At the default front orbit it reads as a convincing head-and-shoulders cut-out; orbiting exposes two intersecting, non-fused sheets with torn shoulder/neck edges rather than a closed bust. The baseline is a complete 3D bust. Web GLB was quadric-simplified from 289,914 to 211,998 triangles (73%) to stay within the 6 MB budget; the PLY keeps all 146,766 valid points.</p>
+    <div class="dl"><a href="./assets/mapanything_bust_2v518.glb" download>⬇ MapAnything GLB · 5.55 MB</a> <a href="./assets/baseline_bust.glb" download>⬇ Baseline GLB · 2.18 MB</a> <a href="./assets/depth/bust_view0.png" target="_blank">Depth view 0</a> <a href="./assets/depth/bust_view1.png" target="_blank">Depth view 1</a></div>
+  </article>
+  <article class="scene-card" id="scene-ganesha">
+    <div class="scene-head">
+      <h3><code>ganesha</code> <span class="tag ma">MapAnything 2 views</span> vs <span class="tag bl">Baseline 55 views</span></h3>
+      <span class="scene-meta">selected frames: IMG_20230210_154341_jpg.rf.d2e4c8534c90ef99052c4d41d9b1c0a0.jpg &amp; IMG_20230210_154449_jpg.rf.38e93d74de03bc24857babc1bf0cb1a4.jpg · indices 1 &amp; 21 · azimuth gap 179.97°</span>
+    </div>
+    <div class="scene-pair">
+      <div class="scene-view">
+        <div class="viewer-wrap">
+          <span class="badge good">MapAnything · Apache 2.0 · 2 views @ 252×518</span>
+          <model-viewer src="./assets/mapanything_ganesha_2v518.glb" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1.05" alt="MapAnything 2-view reconstruction of ganesha"></model-viewer>
+          <div class="viewer-hint">drag to orbit</div>
+        </div>
+        <div class="vcap"><span><b>MapAnything · 2 masked views · image-only</b> · W×H 252×518</span><span>1.32 MB GLB · 49,928 tris · 25,662 verts</span></div>
+      </div>
+      <div class="scene-view">
+        <div class="viewer-wrap">
+          <span class="badge cyan">Baseline · 55 views · 3.10 MB</span>
+          <model-viewer src="./assets/baseline_ganesha.glb" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1.05" alt="Baseline photogrammetry reconstruction of ganesha from 55 views"></model-viewer>
+          <div class="viewer-hint">drag to orbit</div>
+        </div>
+        <div class="vcap"><span><b>Baseline · 55 views photogrammetry</b> · web-optimized copy</span><span>3.10 MB GLB · 59,996 tris · texture:(1024, 303) RGB</span></div>
+      </div>
+    </div>
+    <div class="scene-facts">
+      <div class="fact"><div class="k">Valid pixels (2 views)</div><div class="v">25,755</div><div class="note" style="font-size:12px;color:var(--muted)">11,197 + 14,558 · 9.9% of 2×130,536 pixels</div></div>
+      <div class="fact"><div class="k">MapAnything mesh</div><div class="v">49,928 <small>tris</small> · 25,662 <small>verts</small></div></div>
+      <div class="fact"><div class="k">Inference / total run</div><div class="v">26.7 s <small>/ 537.8 s</small></div><div class="note" style="font-size:12px;color:var(--muted)">model load 314.7 s (contended run)</div></div>
+      <div class="fact"><div class="k">Peak RAM / VRAM</div><div class="v">3,733 MB <small>RAM · 3,130 MiB reserved</small></div><div class="note" style="font-size:12px;color:var(--muted)">2,884 MiB torch allocated; device peak 3,850 MiB = +3,440 MiB over sampled min (run-start 480 MiB; sampled min 410 MiB)</div></div>
+    </div>
+    <p class="scene-note"><span class="flag warnf">low-res single shell</span><b>Read:</b> The small statue occupies only about 10% of each 518×252 input frame (11,197 + 14,558 valid px). MapAnything outputs a small, washed-out pastel shell of the seated figure with frayed, spiky edges along the top and sides, floating black specks, and no legible face or trunk at the default orbit; orbiting shows it is essentially one thin sheet, far from a closed statue. The baseline shows the complete, saturated figure with front detail.</p>
+    <div class="dl"><a href="./assets/mapanything_ganesha_2v518.glb" download>⬇ MapAnything GLB · 1.32 MB</a> <a href="./assets/baseline_ganesha.glb" download>⬇ Baseline GLB · 3.10 MB</a> <a href="./assets/depth/ganesha_view0.png" target="_blank">Depth view 0</a> <a href="./assets/depth/ganesha_view1.png" target="_blank">Depth view 1</a></div>
+  </article>
+  <article class="scene-card" id="scene-fine_dino_skull">
+    <div class="scene-head">
+      <h3><code>fine_dino_skull</code> <span class="tag ma">MapAnything 2 views</span> vs <span class="tag bl">Baseline 66 views</span></h3>
+      <span class="scene-meta">selected frames: 029.png &amp; 039.png · indices 29 &amp; 39 · azimuth gap 179.77°</span>
+    </div>
+    <div class="scene-pair">
+      <div class="scene-view">
+        <div class="viewer-wrap">
+          <span class="badge good">MapAnything · Apache 2.0 · 2 views @ 518×518</span>
+          <model-viewer src="./assets/mapanything_fine_dino_skull_2v518.glb" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1.05" alt="MapAnything 2-view reconstruction of fine_dino_skull"></model-viewer>
+          <div class="viewer-hint">drag to orbit</div>
+        </div>
+        <div class="vcap"><span><b>MapAnything · 2 masked views · image-only</b> · W×H 518×518</span><span>4.64 MB GLB · 175,016 tris · 90,753 verts</span></div>
+      </div>
+      <div class="scene-view">
+        <div class="viewer-wrap">
+          <span class="badge cyan">Baseline · 66 views · 9.57 MB</span>
+          <model-viewer src="./assets/baseline_fine_dino_skull.glb" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1.05" alt="Baseline photogrammetry reconstruction of fine_dino_skull from 66 views"></model-viewer>
+          <div class="viewer-hint">drag to orbit</div>
+        </div>
+        <div class="vcap"><span><b>Baseline · 66 views photogrammetry</b> · web-optimized copy</span><span>9.57 MB GLB · 154,302 tris · texture:(1024, 347) RGB (WebP baseColor)</span></div>
+      </div>
+    </div>
+    <div class="scene-facts">
+      <div class="fact"><div class="k">Valid pixels (2 views)</div><div class="v">91,056</div><div class="note" style="font-size:12px;color:var(--muted)">48,769 + 42,287 · 17.0% of 2×268,324 pixels</div></div>
+      <div class="fact"><div class="k">MapAnything mesh</div><div class="v">175,016 <small>tris</small> · 90,753 <small>verts</small></div></div>
+      <div class="fact"><div class="k">Inference / total run</div><div class="v">45.1 s <small>/ 408.9 s</small></div><div class="note" style="font-size:12px;color:var(--muted)">model load 180.1 s (contended run)</div></div>
+      <div class="fact"><div class="k">Peak RAM / VRAM</div><div class="v">5,338 MB <small>RAM · 3,516 MiB reserved</small></div><div class="note" style="font-size:12px;color:var(--muted)">3,232 MiB torch allocated; device peak 3,883 MiB = +3,490 MiB over sampled min (run-start 410 MiB; sampled min 393 MiB)</div></div>
+    </div>
+    <p class="scene-note"><span class="flag warnf">single-side profile</span><b>Read:</b> Recognizable side profile of the dinosaur skull from the first view, but very pale and washed-out: a thin single-side sheet with dark holes, ragged jaw edge and floating specks; the opposite view does not form a fused 3D skull. The baseline is a dark, detailed textured skull. Web GLB is 4.64 MB (175,016 triangles, 90,753 vertices); no simplification was needed.</p>
+    <div class="dl"><a href="./assets/mapanything_fine_dino_skull_2v518.glb" download>⬇ MapAnything GLB · 4.64 MB</a> <a href="./assets/baseline_fine_dino_skull.glb" download>⬇ Baseline GLB · 9.57 MB</a> <a href="./assets/depth/fine_dino_skull_view0.png" target="_blank">Depth view 0</a> <a href="./assets/depth/fine_dino_skull_view1.png" target="_blank">Depth view 1</a></div>
+  </article>
+  <article class="scene-card" id="scene-fine_octopus">
+    <div class="scene-head">
+      <h3><code>fine_octopus</code> <span class="tag ma">MapAnything 2 views</span> vs <span class="tag bl">Baseline 51 views</span></h3>
+      <span class="scene-meta">selected frames: 038.png &amp; 045.png · indices 38 &amp; 45 · azimuth gap 179.96°</span>
+    </div>
+    <div class="scene-pair">
+      <div class="scene-view">
+        <div class="viewer-wrap">
+          <span class="badge good">MapAnything · Apache 2.0 · 2 views @ 518×518</span>
+          <model-viewer src="./assets/mapanything_fine_octopus_2v518.glb" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1.05" alt="MapAnything 2-view reconstruction of fine_octopus"></model-viewer>
+          <div class="viewer-hint">drag to orbit</div>
+        </div>
+        <div class="vcap"><span><b>MapAnything · 2 masked views · image-only</b> · W×H 518×518</span><span>1.90 MB GLB · 69,230 tris · 38,152 verts</span></div>
+      </div>
+      <div class="scene-view">
+        <div class="viewer-wrap">
+          <span class="badge cyan">Baseline · 51 views · 2.93 MB</span>
+          <model-viewer src="./assets/baseline_fine_octopus.glb" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1.05" alt="Baseline photogrammetry reconstruction of fine_octopus from 51 views"></model-viewer>
+          <div class="viewer-hint">drag to orbit</div>
+        </div>
+        <div class="vcap"><span><b>Baseline · 51 views photogrammetry</b> · web-optimized copy</span><span>2.93 MB GLB · 60,000 tris · texture:(1024, 351) RGB</span></div>
+      </div>
+    </div>
+    <div class="scene-facts">
+      <div class="fact"><div class="k">Valid pixels (2 views)</div><div class="v">38,635</div><div class="note" style="font-size:12px;color:var(--muted)">20,430 + 18,205 · 7.2% of 2×268,324 pixels</div></div>
+      <div class="fact"><div class="k">MapAnything mesh</div><div class="v">69,230 <small>tris</small> · 38,152 <small>verts</small></div></div>
+      <div class="fact"><div class="k">Inference / total run</div><div class="v">38.6 s <small>/ 441.2 s</small></div><div class="note" style="font-size:12px;color:var(--muted)">model load 213.4 s (contended run)</div></div>
+      <div class="fact"><div class="k">Peak RAM / VRAM</div><div class="v">5,977 MB <small>RAM · 3,516 MiB reserved</small></div><div class="note" style="font-size:12px;color:var(--muted)">3,232 MiB torch allocated; device peak 3,870 MiB = +3,539 MiB over sampled min (run-start 375 MiB; sampled min 331 MiB)</div></div>
+    </div>
+    <p class="scene-note"><span class="flag badf">washed-out lacy sheet</span><b>Read:</b> Only 20,430 + 18,205 pixels (about 7% of the two 518×518 inputs) were valid. The result is an almost white, paper-thin lacy silhouette with large holes along the arms — it reads as a flattened, broken sheet rather than the brown 3D octopus; the opposite view is not fused into it and there is no sucker/detail recovery. The baseline is a complete brown octopus with surface detail. Web GLB is 1.90 MB (69,230 triangles, 38,152 vertices).</p>
+    <div class="dl"><a href="./assets/mapanything_fine_octopus_2v518.glb" download>⬇ MapAnything GLB · 1.90 MB</a> <a href="./assets/baseline_fine_octopus.glb" download>⬇ Baseline GLB · 2.93 MB</a> <a href="./assets/depth/fine_octopus_view0.png" target="_blank">Depth view 0</a> <a href="./assets/depth/fine_octopus_view1.png" target="_blank">Depth view 1</a></div>
+  </article>
+  <article class="scene-card" id="scene-fine_plant">
+    <div class="scene-head">
+      <h3><code>fine_plant</code> <span class="tag ma">MapAnything 2 views</span> vs <span class="tag bl">Baseline 45 views</span></h3>
+      <span class="scene-meta">selected frames: 002.png &amp; 013.png · indices 2 &amp; 13 · azimuth gap 179.79°</span>
+    </div>
+    <div class="scene-pair">
+      <div class="scene-view">
+        <div class="viewer-wrap">
+          <span class="badge good">MapAnything · Apache 2.0 · 2 views @ 518×518</span>
+          <model-viewer src="./assets/mapanything_fine_plant_2v518.glb" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1.05" alt="MapAnything 2-view reconstruction of fine_plant"></model-viewer>
+          <div class="viewer-hint">drag to orbit</div>
+        </div>
+        <div class="vcap"><span><b>MapAnything · 2 masked views · image-only</b> · W×H 518×518</span><span>5.15 MB GLB · 186,238 tris · 103,860 verts</span></div>
+      </div>
+      <div class="scene-view">
+        <div class="viewer-wrap">
+          <span class="badge cyan">Baseline · 45 views · 1.68 MB</span>
+          <model-viewer src="./assets/baseline_fine_plant.glb" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1.05" alt="Baseline photogrammetry reconstruction of fine_plant from 45 views"></model-viewer>
+          <div class="viewer-hint">drag to orbit</div>
+        </div>
+        <div class="vcap"><span><b>Baseline · 45 views photogrammetry</b> · web-optimized copy</span><span>1.68 MB GLB · 45,122 tris · texture:(1024, 382) RGB</span></div>
+      </div>
+    </div>
+    <div class="scene-facts">
+      <div class="fact"><div class="k">Valid pixels (2 views)</div><div class="v">105,497</div><div class="note" style="font-size:12px;color:var(--muted)">54,187 + 51,310 · 19.7% of 2×268,324 pixels</div></div>
+      <div class="fact"><div class="k">MapAnything mesh</div><div class="v">186,238 <small>tris</small> · 103,860 <small>verts</small></div></div>
+      <div class="fact"><div class="k">Inference / total run</div><div class="v">72.3 s <small>/ 356.7 s</small></div><div class="note" style="font-size:12px;color:var(--muted)">model load 262.3 s (contended run)</div></div>
+      <div class="fact"><div class="k">Peak RAM / VRAM</div><div class="v">5,795 MB <small>RAM · 3,516 MiB reserved</small></div><div class="note" style="font-size:12px;color:var(--muted)">3,232 MiB torch allocated; device peak 3,868 MiB = +3,567 MiB over sampled min (run-start 2,408 MiB included another worker; sampled min 301 MiB)</div></div>
+    </div>
+    <p class="scene-note"><span class="flag warnf">single-side + inverted baseline</span><b>Read:</b> MapAnything gives an upright, recognisable potted plant on its wooden stand, but the foliage is pale and lacy, the whole surface is a single thin sheet with torn edges, and black scraps float below and to the right. In this viewer the shared baseline GLB is stored upside-down relative to Y-up (pot and stand appear above the leaves at the default orbit); its geometry is complete and textured, so use orbit or the TripoSR showcase to see it upright. Web GLB is 5.15 MB (186,238 triangles, 103,860 vertices), unsimplified.</p>
+    <div class="dl"><a href="./assets/mapanything_fine_plant_2v518.glb" download>⬇ MapAnything GLB · 5.15 MB</a> <a href="./assets/baseline_fine_plant.glb" download>⬇ Baseline GLB · 1.68 MB</a> <a href="./assets/depth/fine_plant_view0.png" target="_blank">Depth view 0</a> <a href="./assets/depth/fine_plant_view1.png" target="_blank">Depth view 1</a></div>
+  </article>
+  <article class="scene-card" id="scene-dinoRing">
+    <div class="scene-head">
+      <h3><code>dinoRing</code> <span class="tag ma">MapAnything 2 views</span> vs <span class="tag bl">Baseline 48 views</span></h3>
+      <span class="scene-meta">selected frames: dinoR0002.png &amp; dinoR0025.png · indices 1 &amp; 24 · azimuth gap 179.89°</span>
+    </div>
+    <div class="scene-pair">
+      <div class="scene-view">
+        <div class="viewer-wrap">
+          <span class="badge good">MapAnything · Apache 2.0 · 2 views @ 518×392</span>
+          <model-viewer src="./assets/mapanything_dinoRing_2v518.glb" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1.05" alt="MapAnything 2-view reconstruction of dinoRing"></model-viewer>
+          <div class="viewer-hint">drag to orbit</div>
+        </div>
+        <div class="vcap"><span><b>MapAnything · 2 masked views · image-only</b> · W×H 518×392</span><span>5.61 MB GLB · 211,999 tris · 109,373 verts</span></div>
+      </div>
+      <div class="scene-view">
+        <div class="viewer-wrap">
+          <span class="badge cyan">Baseline · 48 views · 1.95 MB</span>
+          <model-viewer src="./assets/baseline_dinoRing.glb" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1.05" alt="Baseline photogrammetry reconstruction of dinoRing from 48 views"></model-viewer>
+          <div class="viewer-hint">drag to orbit</div>
+        </div>
+        <div class="vcap"><span><b>Baseline · 48 views photogrammetry</b> · web-optimized copy</span><span>1.95 MB GLB · 64,999 tris · vertex-colour (COLOR_0), no texture</span></div>
+      </div>
+    </div>
+    <div class="scene-facts">
+      <div class="fact"><div class="k">Valid pixels (2 views)</div><div class="v">178,586</div><div class="note" style="font-size:12px;color:var(--muted)">83,975 + 94,611 · 44.0% of 2×203,056 pixels</div></div>
+      <div class="fact"><div class="k">MapAnything mesh</div><div class="v">211,999 <small>tris</small> · 109,373 <small>verts</small> <small>quadric-simplified from 347,590 tris (61%) to fit ≤6 MB</small></div></div>
+      <div class="fact"><div class="k">Inference / total run</div><div class="v">45.6 s <small>/ 269.3 s</small></div><div class="note" style="font-size:12px;color:var(--muted)">model load 192.2 s (contended run)</div></div>
+      <div class="fact"><div class="k">Peak RAM / VRAM</div><div class="v">5,322 MB <small>RAM · 3,240 MiB reserved</small></div><div class="note" style="font-size:12px;color:var(--muted)">3,067 MiB torch allocated; device peak 3,863 MiB = +3,586 MiB over sampled min (run-start 325 MiB; sampled min 277 MiB)</div></div>
+    </div>
+    <p class="scene-note"><span class="flag warnf">washed-out single sheet</span><b>Read:</b> A large off-white, spiky fan or shell that echoes the dinosaur’s frill and back plates, but is heavily washed out and hard to read as the full animal: torn edges, black scraps and floating fragments surround one side only; the opposite view is not fused in. The baseline is a coherent cream dinosaur with body and legs. Web GLB was quadric-simplified from 347,590 to 211,999 triangles (61%) to stay within the 6 MB budget.</p>
+    <div class="dl"><a href="./assets/mapanything_dinoRing_2v518.glb" download>⬇ MapAnything GLB · 5.61 MB</a> <a href="./assets/baseline_dinoRing.glb" download>⬇ Baseline GLB · 1.95 MB</a> <a href="./assets/depth/dinoRing_view0.png" target="_blank">Depth view 0</a> <a href="./assets/depth/dinoRing_view1.png" target="_blank">Depth view 1</a></div>
+  </article>
+  <article class="scene-card" id="scene-fine_fence">
+    <div class="scene-head">
+      <h3><code>fine_fence</code> <span class="tag ma">MapAnything 2 views</span> vs <span class="tag bl">Baseline 32 views</span></h3>
+      <span class="scene-meta">selected frames: 017.png &amp; 045.png · indices 17 &amp; 45 · azimuth gap 179.64°</span>
+    </div>
+    <div class="scene-pair">
+      <div class="scene-view">
+        <div class="viewer-wrap">
+          <span class="badge good">MapAnything · Apache 2.0 · 2 views @ 518×518</span>
+          <model-viewer src="./assets/mapanything_fine_fence_2v518.glb" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1.05" alt="MapAnything 2-view reconstruction of fine_fence"></model-viewer>
+          <div class="viewer-hint">drag to orbit</div>
+        </div>
+        <div class="vcap"><span><b>MapAnything · 2 masked views · image-only</b> · W×H 518×518</span><span>4.09 MB GLB · 148,482 tris · 82,296 verts</span></div>
+      </div>
+      <div class="scene-view">
+        <div class="viewer-wrap">
+          <span class="badge cyan">Baseline · 32 views · 1.15 MB</span>
+          <model-viewer src="./assets/baseline_fine_fence.glb" camera-orbit="60deg 75deg auto" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1.05" alt="Baseline photogrammetry reconstruction of fine_fence from 32 views"></model-viewer>
+          <div class="viewer-hint">drag to orbit</div>
+        </div>
+        <div class="vcap"><span><b>Baseline · 32 views photogrammetry</b> · web-optimized copy</span><span>1.15 MB GLB · 59,340 tris · texture (WebP baseColor, max 1024 px)</span></div>
+      </div>
+    </div>
+    <div class="scene-facts">
+      <div class="fact"><div class="k">Valid pixels (2 views)</div><div class="v">83,523</div><div class="note" style="font-size:12px;color:var(--muted)">69,059 + 14,464 · 15.6% of 2×268,324 pixels</div></div>
+      <div class="fact"><div class="k">MapAnything mesh</div><div class="v">148,482 <small>tris</small> · 82,296 <small>verts</small></div></div>
+      <div class="fact"><div class="k">Inference / total run</div><div class="v">39.8 s <small>/ 228.2 s</small></div><div class="note" style="font-size:12px;color:var(--muted)">model load 171.7 s (contended run)</div></div>
+      <div class="fact"><div class="k">Peak RAM / VRAM</div><div class="v">6,593 MB <small>RAM · 3,516 MiB reserved</small></div><div class="note" style="font-size:12px;color:var(--muted)">3,232 MiB torch allocated; device peak 3,881 MiB = +3,604 MiB over sampled min (run-start 277 MiB; sampled min 277 MiB)</div></div>
+    </div>
+    <p class="scene-note"><span class="flag warnf">bleached single sheet</span><b>Read:</b> Recognizable diagonal ornamental fence panel with its end post, but bleached pale grey/white (the source is dark green) and only a thin single-side sheet; stray dark shadow/grass blobs sit on the ground plane around it and the second view adds little. Web GLB is 4.09 MB (148,482 triangles, 82,296 vertices), unsimplified. The baseline was built locally with the shared tooling in sloppy mode from the 143.4 MB / 1,951,094-face source to 59,340 faces / 1.15 MB, shown at 60° orbit as a complete dark-green panel.</p>
+    <div class="dl"><a href="./assets/mapanything_fine_fence_2v518.glb" download>⬇ MapAnything GLB · 4.09 MB</a> <a href="./assets/baseline_fine_fence.glb" download>⬇ Baseline GLB · 1.15 MB</a> <a href="./assets/depth/fine_fence_view0.png" target="_blank">Depth view 0</a> <a href="./assets/depth/fine_fence_view1.png" target="_blank">Depth view 1</a></div>
+  </article>
+  <article class="scene-card" id="scene-fine_flower">
+    <div class="scene-head">
+      <h3><code>fine_flower</code> <span class="tag ma">MapAnything 2 views</span> vs <span class="tag bl">Baseline 60 views</span></h3>
+      <span class="scene-meta">selected frames: 030.png &amp; 040.png · indices 30 &amp; 40 · azimuth gap 178.64°</span>
+    </div>
+    <div class="scene-pair">
+      <div class="scene-view">
+        <div class="viewer-wrap">
+          <span class="badge good">MapAnything · Apache 2.0 · 2 views @ 518×336</span>
+          <model-viewer src="./assets/mapanything_fine_flower_2v518.glb" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1.05" alt="MapAnything 2-view reconstruction of fine_flower"></model-viewer>
+          <div class="viewer-hint">drag to orbit</div>
+        </div>
+        <div class="vcap"><span><b>MapAnything · 2 masked views · image-only</b> · W×H 518×336</span><span>2.01 MB GLB · 71,496 tris · 41,229 verts</span></div>
+      </div>
+      <div class="scene-view">
+        <div class="viewer-wrap">
+          <span class="badge cyan">Baseline · 60 views · 7.00 MB</span>
+          <model-viewer src="./assets/baseline_fine_flower.glb" camera-orbit="60deg 75deg auto" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1.05" alt="Baseline photogrammetry reconstruction of fine_flower from 60 views"></model-viewer>
+          <div class="viewer-hint">drag to orbit</div>
+        </div>
+        <div class="vcap"><span><b>Baseline · 60 views photogrammetry</b> · web-optimized copy</span><span>7.00 MB GLB · 248,160 tris · texture (WebP baseColor, max 1024 px)</span></div>
+      </div>
+    </div>
+    <div class="scene-facts">
+      <div class="fact"><div class="k">Valid pixels (2 views)</div><div class="v">42,253</div><div class="note" style="font-size:12px;color:var(--muted)">22,302 + 19,951 · 12.1% of 2×174,048 pixels</div></div>
+      <div class="fact"><div class="k">MapAnything mesh</div><div class="v">71,496 <small>tris</small> · 41,229 <small>verts</small></div></div>
+      <div class="fact"><div class="k">Inference / total run</div><div class="v">35.7 s <small>/ 2310.7 s</small></div><div class="note" style="font-size:12px;color:var(--muted)">model load 2249.9 s (contended run)</div></div>
+      <div class="fact"><div class="k">Peak RAM / VRAM</div><div class="v">3,971 MB <small>RAM · 3,228 MiB reserved</small></div><div class="note" style="font-size:12px;color:var(--muted)">2,994 MiB torch allocated; device peak 3,902 MiB = +3,900 MiB over sampled min (run-start 1,221 MiB included another worker; sampled min 2 MiB)</div></div>
+    </div>
+    <p class="scene-note"><span class="flag warnf">single-side bouquet; degraded baseline</span><b>Read:</b> MapAnything gives a clearly recognisable pink flower bouquet with pale green stems and leaves, but only as one thin, lacy sheet with torn gaps, some black specks and no fused back side. Web GLB is 2.01 MB (71,496 triangles, 41,229 vertices), unsimplified. The baseline was built locally with shared tooling in sloppy mode; topology-aware simplification stalled at 489,947 faces / 30.6 MB, and the 60k sloppy version lost the blossoms, so a 250k sloppy target (248,160 faces / 7.00 MB) was used. It appears dull brown at 60° orbit because most pink texture detail is lost in that aggressive reduction; the unsimplified baseline is pink.</p>
+    <div class="dl"><a href="./assets/mapanything_fine_flower_2v518.glb" download>⬇ MapAnything GLB · 2.01 MB</a> <a href="./assets/baseline_fine_flower.glb" download>⬇ Baseline GLB · 7.00 MB</a> <a href="./assets/depth/fine_flower_view0.png" target="_blank">Depth view 0</a> <a href="./assets/depth/fine_flower_view1.png" target="_blank">Depth view 1</a></div>
+  </article>
+  <!-- SCENES_END -->
+</section>
+
 <section id="notes">
-  <h2><span class="num">06</span>Known gaps &amp; honest notes</h2>
+  <h2><span class="num">07</span>Known gaps &amp; honest notes</h2>
   <p class="sub">Everything that did not go smoothly, what was skipped, and what the results do <b>not</b> establish.</p>
   <div class="gaps">
     <div class="gap">
       <h3>Reduced-budget runs, not the default full pipeline</h3>
-      <p>The 4 GB GTX 1650 SUPER cannot hold the 1.26 B-parameter model in its checkpoint format (4.9 GB F32 weights alone). We ran only 2 or 4 views, at native 518 (2 views) or reduced 392 × 294 (4 views). The 47-view case, native-518 multi-view, and any second scene (<code>bust</code> etc.) were <b>not attempted</b> — the showcase is single-scene. Upstream profiling targets much larger GPUs; we did not measure their recommended VRAM.</p>
+      <p>The 4 GB GTX 1650 SUPER cannot hold the 1.26 B-parameter model in its checkpoint format (4.9 GB F32 weights alone). MapAnything therefore ran with <b>2 masked views per scene</b> (native 518 mapping: 518×392, 518×518, 518×252, 392×518, 336×518 or 518×336 depending on image aspect) plus two 4-view templeRing probes at 392×294. Full-ring MapAnything runs (45–66 views) and native-518 multi-view were <b>not attempted</b>; <code>templeSparse</code>, <code>dinoSparse</code> and <code>ignatius</code> were not run because of the time/GPU budget. Upstream profiling targets much larger GPUs; we did not measure their recommended VRAM.</p>
     </div>
     <div class="gap">
       <h3>Precision workaround was required; all-fp16 inference produced NaNs</h3>
@@ -395,23 +685,23 @@
     </div>
     <div class="gap">
       <h3>2-view 518 run: saving bug recovered from saved raw outputs</h3>
-      <p>The GPU inference of the primary run completed in 33.8 s and all raw tensors were finite (0 NaN / 0 Inf). The saving step then crashed on a PNG colorize indexing bug (<code>TypeError: NumPy boolean array indexing assignment requires a 0 or 1-dimensional input</code>) after <code>raw_forward.pt</code> had been written. We fixed the bug and ran <code>postprocess_from_raw.py</code> offline on the saved raw outputs with the same postprocessing arguments; no inference was re-run for that result. The original error remains recorded in <code>outputs/templeRing_2v518_hybrid_h32/runtime.json</code>.</p>
+      <p>The GPU inference of the primary run completed in 33.8 s and all raw tensors were finite (0 NaN / 0 Inf). The saving step then crashed on a PNG colorize indexing bug (<code>TypeError: NumPy boolean array indexing assignment requires a 0 or 1-dimensional input</code>) after <code>raw_forward.pt</code> had been written. We fixed the bug and ran <code>postprocess_from_raw.py</code> offline on the saved raw outputs with the same postprocessing arguments; no inference was re-run for that result. The original error remains recorded in <code>outputs/templeRing_2v518_hybrid_h32/runtime.json</code>. All eight added scenes ran with the fixed save path and needed no offline recovery.</p>
     </div>
     <div class="gap">
       <h3>View spacing matters; 4 views did not produce a fused object</h3>
-      <p>At 90° spacing the four views barely overlap and MapAnything outputs four disconnected partial shells. At ~30° spacing (frames 1, 5, 9, 13) it stays in one rough block but shows stacked overlapping sheets and black streaks where masked/background pixels were predicted inside openings. There is no global alignment, bundle adjustment or mesh fusion step in this demo — do not read the 4-view cards as a clean multi-view reconstruction.</p>
+      <p>At 90° spacing the four views barely overlap and MapAnything outputs four disconnected partial shells. At ~30° spacing (frames 1, 5, 9, 13) it stays in one rough block but shows stacked overlapping sheets and black streaks where masked/background pixels were predicted inside openings. There is no global alignment, bundle adjustment or mesh fusion step in this demo — do not read the 4-view cards as a clean multi-view reconstruction. The eight added scenes use <b>two views roughly opposite around the ring</b> (178.6–180.0° azimuth gap from <code>camera_models.json</code>, e.g. the bust’s front face and the back of its head). With so little overlap, results are photo-like single-side sheets, intersecting sheets when orbited, or washed-out lacy shells — never a closed 3D object; the baseline cards use the full registered ring.</p>
     </div>
     <div class="gap">
       <h3>Masks, background and coverage</h3>
-      <p>Input frames were multiplied by the dataset’s object masks, so the model saw the object on black. Valid model-masked depth covers only <b>18.8–30.8%</b> of pixels depending on view; the model’s non-ambiguous mask and edge mask were applied, the optional confidence mask was not. Depth maps show some predicted surface inside open arches (view 0) and a few isolated specks. The scene’s COLMAP intrinsics/poses were deliberately not passed, so this tests the image-only path only.</p>
+      <p>Input frames were multiplied by the dataset’s object masks, so the model saw the object on black. On the templeRing primary views valid model-masked depth covers <b>25.1–30.8%</b> of pixels (the 4-view probes: 18.8–29.3%); across the added scenes coverage varies much more widely, from about <b>7.2%</b> of both 518×518 pixels on fine_octopus (38,635 valid) to about <b>42.2%</b> over the two 336×518 inputs on bust (146,766 valid, 47.7% in view 0). The model’s non-ambiguous mask and edge mask were applied, the optional confidence mask was not. templeRing depth maps show some predicted surface inside open arches (view 0) and a few isolated specks. COLMAP intrinsics/poses were deliberately not passed for MapAnything, so this tests the image-only path only.</p>
     </div>
     <div class="gap">
       <h3>Metric scale, orientation and accuracy were not validated</h3>
-      <p>MapAnything applies its predicted metric scaling factor (6.47 for the 2-view run, 6.33 arc, 6.20 for the 90° run) and reports coordinates in its own metric frame (2-view bounding box ≈ 9.46 × 7.07 × 6.48 units). We did not compare these to the real templeRing dimensions or to the baseline’s scale; model-viewer auto-frames every asset, so apparent size on screen says nothing about metric agreement. Export follows upstream’s 180° rotation about X for upright display. No ground-truth geometry, Chamfer/F-score, or camera-pose error was computed — <b>visual similarity is not geometric accuracy</b>.</p>
+      <p>MapAnything applies its predicted metric scaling factor (6.47 for the templeRing 2-view run, 6.33 arc, 6.20 for the 90° run; across the eight added scenes it ranges from 1.75 on fine_fence to 6.72 on fine_dino_skull) and reports coordinates in its own metric frame (templeRing 2-view bounding box ≈ 9.46 × 7.07 × 6.48 units). We did not compare these to the real object dimensions or to the baselines’ scales; model-viewer auto-frames every asset, so apparent size on screen says nothing about metric agreement. Export follows upstream’s 180° rotation about X for upright display. No ground-truth geometry, Chamfer/F-score, or camera-pose error was computed — <b>visual similarity is not geometric accuracy</b>.</p>
     </div>
     <div class="gap">
       <h3>Web export and baseline caveats</h3>
-      <p>MapAnything GLBs are unsimplified unions of per-view pixel-grid triangles (~219k–223k tris, 5.8–5.9 MB) with a white double-sided material × vertex colors and cached smooth normals. They are not watertight and rely on double-sided rendering. The baseline viewer asset is a <b>web-optimized derivative</b> (64,979 faces, baked vertex colors; 61.9 MB source → 1.95 MB) produced by the shared showcase tooling, not the raw 47-view mesh; its source atlas gave templeRing a vertex-color bake rather than a texture.</p>
+      <p>MapAnything GLBs are unions of per-view pixel-grid triangles with a white double-sided material × vertex colors and cached smooth normals; they are not watertight and rely on double-sided rendering. Sizes range from <b>1.32 MB</b> (ganesha, 49,928 tris) to <b>5.94 MB</b> (templeRing 4-view, 223,376 tris). The four templeRing runs and most added scenes are unsimplified; two larger added-scene runs were quadric-simplified with <code>fast_simplification</code> to stay within a 6 MB web budget — bust 289,914→211,998 tris (5.55 MB) and dinoRing 347,590→211,999 (5.61 MB) — and each PLY keeps every valid point (fine_flower’s GLB was only 2.01 MB and needed no simplification). For baselines: the five shared copies are web-optimized derivatives (the templeRing copy is 64,979 faces / baked vertex colors, 61.9 MB source → 1.95 MB); <b>fine_dino_skull</b> reuses the TripoSR showcase copy (154,302 faces, 9.57 MB; quadric simplification stopped at the 0.002 error tolerance); <b>fine_fence</b> and <b>fine_flower</b> were built locally with the read-only shared tooling in sloppy mode from 1.95 M / 2.38 M-face sources (fence 59,340 faces / 1.15 MB; flower 248,160 faces / 7.00 MB) because topology-aware simplification stalled at 17 MB / 31 MB. Those two sloppy baselines are complete in silhouette but visibly simplified; the flower baseline in particular loses most pink texture and appears brown.</p>
     </div>
     <div class="gap">
       <h3>Environment and install hiccups</h3>
@@ -421,7 +711,7 @@
 </section>
 
 <section id="sources">
-  <h2><span class="num">07</span>Sources, licence &amp; reproducibility</h2>
+  <h2><span class="num">08</span>Sources, licence &amp; reproducibility</h2>
   <div class="grid g3">
     <div class="card">
       <span class="tag">Upstream</span>
@@ -450,8 +740,8 @@
         <dt>Python</dt><dd>3.12.10 · own venv</dd>
         <dt>torch</dt><dd>2.9.1+cu126 · torchvision 0.24.1+cu126</dd>
         <dt>mapanything</dt><dd>1.1.4 editable from cloned <code>repo/</code></dd>
-        <dt>uniception</dt><dd>0.1.7 · huggingface_hub 2.8.0 · trimesh 5.2.5</dd>
-        <dt>Inputs</dt><dd>Tanks and Temples <code>templeRing</code>, 47 frames 640×480, dataset object masks</dd>
+        <dt>uniception</dt><dd>0.1.7 · huggingface_hub 2.8.0 · trimesh 5.2.5 · fast-simplification 0.2.0 (GLB budget only)</dd>
+        <dt>Inputs</dt><dd>Thesis scenes: <code>templeRing</code> (47 frames) plus <code>bust</code>, <code>ganesha</code>, <code>fine_dino_skull</code>, <code>fine_octopus</code>, <code>fine_plant</code>, <code>dinoRing</code>, <code>fine_fence</code>, <code>fine_flower</code>; dataset object masks; scene COLMAP cameras unused by MapAnything.</dd>
         <dt>Raw outputs</dt><dd>kept locally in the project dir: <code>outputs/&lt;run&gt;/raw/*.npz</code>, <code>raw_forward.pt</code>, <code>runtime.json</code>, <code>export/</code> (raw tensors not uploaded)</dd>
       </dl>
     </div>
