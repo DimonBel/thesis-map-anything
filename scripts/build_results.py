@@ -207,6 +207,121 @@ def main():
         scenes.append(entry)
     runs.extend(added_runs)
 
+    # --- Colab Tesla T4 8-view upgrade (run off-machine; artifacts copied to project colab_upgrade/ and site/assets/) ---
+    colab_upgrade = None
+    colab_dir = ROOT / "colab_upgrade"
+    if (colab_dir / "run_info.json").exists() and (colab_dir / "export_stats.json").exists():
+        ci = json.loads((colab_dir / "run_info.json").read_text(encoding="utf-8"))
+        ce = json.loads((colab_dir / "export_stats.json").read_text(encoding="utf-8"))
+        local2_dir = OUT / "templeRing_2v518_hybrid_h32"
+        l2 = {}
+        if (local2_dir / "runtime.json").exists() and (local2_dir / "export" / "export_stats.json").exists():
+            l2rt = json.loads((local2_dir / "runtime.json").read_text(encoding="utf-8"))
+            l2ex = json.loads((local2_dir / "export" / "export_stats.json").read_text(encoding="utf-8"))
+            l2 = {
+                "tag": "templeRing_2v518_hybrid_h32",
+                "views": 2,
+                "input_resolution_hw": l2rt.get("input_resolution_hw"),
+                "valid_pixels": sum(int(v.get("valid_depth_pixels") or 0) for v in l2rt.get("views", [])),
+                "mesh_vertices": l2ex.get("total_mesh_vertices"),
+                "mesh_faces": l2ex.get("total_mesh_faces"),
+                "glb_bytes": l2ex.get("glb_bytes"),
+                "ply_bytes": l2ex.get("ply_bytes"),
+                "inference_s": l2rt.get("inference_s"),
+                "runtime_total_s": l2rt.get("runtime_total_s"),
+                "ram_peak_ws_mb": l2rt.get("ram_peak_ws_mb"),
+                "vram_torch_max_allocated_mib": l2rt.get("vram_torch_max_allocated_mib"),
+                "vram_torch_max_reserved_mib": l2rt.get("vram_torch_max_reserved_mib"),
+                "environment": "NVIDIA GTX 1650 SUPER 4 GB, 16 GB RAM, torch 2.9.1+cu126, Python 3.12.10",
+            }
+        colab_site_glb = ROOT / "site" / "assets" / "mapanything_templeRing_8v518.glb"
+        colab_site_ply = ROOT / "site" / "assets" / "mapanything_templeRing_8v518_points.ply"
+        colab_upgrade = {
+            "name": "Colab Tesla T4 8-view upgrade",
+            "tag": ci.get("tag"),
+            "scene": ci.get("scene"),
+            "status": ci.get("status"),
+            "source_artifacts": "copied from read-only showcase/colab_upgrade/ma_8v/; run_info.json and export_stats.json copies kept in project colab_upgrade/ and outputs/templeRing_8v518_hybrid_h32/",
+            "site_assets": {
+                "mapanything_glb": "assets/mapanything_templeRing_8v518.glb",
+                "mapanything_ply": "assets/mapanything_templeRing_8v518_points.ply",
+                "baseline_glb": "assets/baseline_templeRing.glb",
+                "local_2v_glb": "assets/mapanything_templeRing_2v518.glb",
+            },
+            "site_asset_bytes": {
+                "glb": colab_site_glb.stat().st_size if colab_site_glb.exists() else None,
+                "ply": colab_site_ply.stat().st_size if colab_site_ply.exists() else None,
+                "glb_matches_colab_export_stats": (colab_site_glb.stat().st_size == ce.get("glb_bytes")) if colab_site_glb.exists() else False,
+                "ply_matches_colab_export_stats": (colab_site_ply.stat().st_size == ce.get("ply_bytes")) if colab_site_ply.exists() else False,
+            },
+            "environment": {
+                "platform": "Google Colab (Linux)",
+                "gpu": "Tesla T4, 16 GB class (reported total_memory_mib 14912.7; capability [7,5])",
+                "host_ram_gb": ci.get("host", {}).get("ram_total_gb"),
+                "host_ram_available_gb": ci.get("host", {}).get("ram_available_gb"),
+                "torch": ci.get("device", {}).get("torch"),
+                "torchvision": ci.get("device", {}).get("torchvision"),
+                "cuda_version": ci.get("device", {}).get("cuda_version"),
+                "python": ci.get("device", {}).get("python"),
+            },
+            "weights": {
+                "repo_id": ci.get("weights", {}).get("repo_id"),
+                "revision": ci.get("weights", {}).get("revision"),
+                "downloaded": ci.get("weights", {}).get("downloaded"),
+                "download_s": ci.get("weights", {}).get("download_s"),
+                "weights_file_bytes": ci.get("weights", {}).get("weights_file_bytes"),
+                "checkpoint_keys": ci.get("model", {}).get("checkpoint_keys"),
+                "fp32_keys": ci.get("model", {}).get("fp32_keys"),
+                "fp16_keys": ci.get("model", {}).get("fp16_keys"),
+                "fp32_heads": ci.get("model", {}).get("fp32_heads"),
+            },
+            "precision_recipe": "same hybrid recipe as local runs: fp16 DINOv2/info-sharing backbone under autocast, fp32 geometric encoders and fp32 dense/pose/scale heads; fp16 amp; apply_confidence_mask=false; inputs masked; image-only",
+            "selection": {
+                "method": ci.get("selection", {}).get("method"),
+                "available_active_views": ci.get("selection", {}).get("available_active_views"),
+                "indices": ci.get("selection", {}).get("indices"),
+                "azimuth_gaps_deg": ci.get("selection", {}).get("azimuth_gaps_deg"),
+                "min_azimuth_gap_deg": ci.get("selection", {}).get("min_azimuth_gap_deg"),
+                "max_azimuth_gap_deg": ci.get("selection", {}).get("max_azimuth_gap_deg"),
+                "ideal_gap_deg": ci.get("selection", {}).get("ideal_gap_deg"),
+                "rms_gap_deviation_deg": ci.get("selection", {}).get("rms_gap_deviation_deg"),
+                "azimuths_deg": ci.get("selection", {}).get("azimuths_deg"),
+            },
+            "input": {
+                "views": ci.get("views_count"),
+                "input_resolution_hw": ci.get("input_resolution_hw"),
+                "input_files": ci.get("input_files"),
+                "masked_inputs": True,
+                "cameras_or_depth_passed": False,
+            },
+            "metrics": {
+                "valid_pixels_total": ci.get("valid_pixels_total"),
+                "valid_pixels_per_view_min": min((v.get("valid_depth_pixels", 0) for v in ci.get("views", [])), default=None),
+                "valid_pixels_per_view_max": max((v.get("valid_depth_pixels", 0) for v in ci.get("views", [])), default=None),
+                "glb_bytes": ce.get("glb_bytes"), "glb_mb": ce.get("glb_mb"),
+                "ply_bytes": ce.get("ply_bytes"), "ply_mb": ce.get("ply_mb"),
+                "mesh_vertices": ce.get("total_mesh_vertices"), "mesh_faces": ce.get("total_mesh_faces"),
+                "original_full_mesh_vertices": ce.get("original_full_mesh_vertices"),
+                "original_full_mesh_faces": ce.get("original_full_mesh_faces"),
+                "glb_size_budget": ce.get("glb_size_budget"),
+                "bbox_extent": ce.get("bbox_extent"),
+                "raw_outputs_finite": ci.get("raw_outputs_finite"),
+                "nan_counts_from_raw_output_stats": {
+                    "view_count": len(ci.get("raw_output_stats", [])),
+                    "all_zero": all(all(int(v.get(k, 0)) == 0 for k in ("nan", "inf")) for r in ci.get("raw_output_stats", []) for v in r.values() if isinstance(v, dict)),
+                },
+            },
+            "timing": ci.get("timing"),
+            "peak_ram": ci.get("peak_ram"),
+            "peak_vram": ci.get("peak_vram"),
+            "views": ci.get("views"),
+            "comparison_vs_local_2v": {
+                "local_2v": l2,
+                "notes": "Colab 8-view run uses a 16 GB Tesla T4 and 8 azimuth-even views; local 2-view used a 4 GB GTX 1650 SUPER and 2 views. Different hardware and view counts, so timings are not apples-to-apples. No accuracy metric computed.",
+            },
+            "visual_read": "Eight views give a visibly fuller, taller reconstruction: the default front orbit shows three tiers of columns and more mass on the right than the local 2-view result, and orbiting reveals side/back structure that the 2-view sheet lacks (see the 120°/180° views in work/test_colab8v_orbits.png). However the surface is pale/overexposed, the perimeter is ragged and spiky, black gaps show through the colonnade, and floating shards/overlapping per-view sheets remain; it is still not a watertight fused mesh and is less clean than the 47-view baseline. Visual judgement only.",
+        }
+
     results = {
         "schema": "map-anything-showcase/1",
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -218,6 +333,8 @@ def main():
             "primary_result": "templeRing_2v518_hybrid_h32",
             "second_scene_attempted": True,
             "scenes_2v518_added": [s["scene"] for s in scenes],
+            "scenes_covered": 12,
+            "colab_t4_upgrade": "templeRing_8v518_hybrid_h32 (8 views @ 518 on Tesla T4)" if colab_upgrade else None,
         },
         "model": {
             "name": "MapAnything (Apache 2.0)",
@@ -260,6 +377,7 @@ def main():
             "checkpoint_raw_files_published": False,
         },
         "runs": runs,
+        "colab_t4_upgrade": colab_upgrade,
         "scenes_2v518": scenes,
         "baselines_by_scene": baseline_meta,
         "failed_attempts": failed,
@@ -294,13 +412,16 @@ def main():
                 "primary_2v518": "assets/mapanything_templeRing_2v518.glb",
                 "arc_4v392": "assets/mapanything_templeRing_4v392_arc.glb",
                 "90deg_4v392": "assets/mapanything_templeRing_4v392.glb",
+                "colab_8v518": "assets/mapanything_templeRing_8v518.glb",
                 "baseline": "assets/baseline_templeRing.glb",
             },
             "ply_primary": "assets/mapanything_templeRing_2v518_points.ply",
+            "ply_colab_8v518": "assets/mapanything_templeRing_8v518_points.ply",
             "depth_pngs": "assets/depth/*.png",
         },
         "caveats": [
-            "Reduced-budget settings only: 2 views per scene (native 518 mapping) plus two templeRing 4-view runs at 392x294. Full 47-view / all-view MapAnything runs were not attempted.",
+            "Local budget settings: 2 views per scene (native 518 mapping) plus two templeRing 4-view runs at 392x294. The only larger MapAnything run is the off-machine Colab Tesla T4 upgrade on templeRing (8 azimuth-even views @ 518, GLB budget 8 MB); full 47-view / all-view MapAnything runs were still not attempted.",
+            "Colab T4 8-view upgrade: 8 views (valid px 438,415), 148,876 verts / 284,725 tris after quadric simplification from 850,906 tris (33.5%) to fit the 8 MB export budget (GLB 7.59 MB, PLY 7.01 MB); inference 8.9 s, total 124.1 s incl. 49.9 s weight download, torch VRAM peak 4,312 MiB reserved on a 16 GB T4. Different hardware and view count from the local 2-view result, so timings are not apples-to-apples; visually fuller around the ring but still ragged, gappy and non-watertight, less clean than the 47-view baseline. No accuracy metric computed.",
             "Additional scenes use 2 views roughly opposite around the ring (~179-180 deg azimuth difference from camera_models.json); opposite views share little pixel overlap, so some outputs are single-side sheets or separate shells. Visual outcomes are noted per scene in scenes_2v518.",
             "All-fp16 and fp16-heads variants produced all-NaN dense outputs; only fp16 backbone + fp32 geometric encoders + fp32 heads produced finite results.",
             "Two upstream fp32-only assumptions patched in memory in scripts/run_inference.py; cloned repo untouched.",

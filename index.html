@@ -181,7 +181,8 @@
       <a href="#depth">Depth maps</a>
       <a href="#variants">More views</a>
       <a href="#baseline">Baseline</a>
-      <a href="#scenes">All scenes</a>
+      <a href="#colab">Colab 8-view</a>
+      <a href="#scenes">Scenes</a>
       <a href="#notes">Gaps &amp; notes</a>
       <a href="#sources">Sources</a>
     </div>
@@ -407,9 +408,91 @@
   <div class="callout"><b>What this comparison shows:</b> with only 2 views and no camera inputs, MapAnything recovers a recognizable, metric-scaled 3D reading of the temple front in one 34 s pass and exports a viewer-ready 5.8 MB GLB. The 47-view photogrammetry baseline remains far more complete as an <i>isolated object</i> (all sides, clean silhouette) and its web copy is 3× smaller. The two sets of resource numbers are not apples-to-apples: MapAnything’s RAM peak is dominated by streaming the 4.9 GB F32 checkpoint on a 16 GB machine, while the baseline’s listed peaks come from per-stage stats of a different pipeline.</div>
 </section>
 
+<section id="colab">
+  <h2><span class="num">06</span>Colab T4 upgrade — templeRing with 8 views at 518</h2>
+  <p class="sub">The same hybrid-precision recipe was also run on a <b>Google Colab Tesla T4</b> with <b>8 azimuth-even views</b> instead of the local 2-view pair. Eight of the 47 frames were chosen by a max–min azimuth-gap DP (indices <code>0, 1, 4, 27, 33, 42, 45, 46</code>; gaps 39.65–51.84°, ideal 45°, RMS gap deviation 3.9°). Image-only, masked inputs, native <code>longest_side=518</code> mapping → <b>518×392</b>; all eight raw outputs were finite (0 NaN / 0 Inf). Result copied here as the “Colab T4 / 8-view” upgrade.</p>
+  <div class="vs-head">
+    <div>
+      <h3><span class="tag ma">MapAnything · Colab T4 upgrade</span> 8 views @ 518×392</h3>
+      <p>Colab Tesla T4, 16 GB VRAM class, torch 2.9.1+cu128, Python 3.11.18. Eight views are visibly fuller than the local 2-view sheet, but the result is still a collection of per-view sheets with ragged edges and gaps — not a watertight mesh.</p>
+      <div class="viewer-wrap">
+        <span class="badge good">MapAnything · Apache 2.0 · 8 views @ 518×392 · Colab T4</span>
+        <model-viewer class="viewer-sm"
+          src="./assets/mapanything_templeRing_8v518.glb"
+          camera-orbit="0deg 72deg auto"
+          camera-controls touch-action="pan-y"
+          interaction-prompt="none" shadow-intensity="0" exposure="1.05"
+          alt="MapAnything eight-view reconstruction of templeRing from the Colab Tesla T4 run: pale three-tiered colonnade with ragged edges and black gaps">
+        </model-viewer>
+        <div class="viewer-hint">drag to orbit</div>
+      </div>
+      <div class="dl">
+        <a href="./assets/mapanything_templeRing_8v518.glb" download>⬇ 8-view GLB · 7.59 MB</a>
+        <a href="./assets/mapanything_templeRing_8v518_points.ply" download>⬇ 8-view colored PLY · 7.01 MB</a>
+      </div>
+    </div>
+    <div>
+      <h3><span class="tag bl">Baseline · 47 views</span> photogrammetry</h3>
+      <p>The pre-existing thesis pipeline result, 47 COLMAP-registered views, shared web-optimized copy (64,979 faces, 32,551 vertices, 1.95 MB, vertex-colour bake). Same baseline asset used in §05.</p>
+      <div class="viewer-wrap">
+        <span class="badge cyan">Baseline · 47 views · 1.95 MB</span>
+        <model-viewer class="viewer-sm"
+          src="./assets/baseline_templeRing.glb"
+          camera-controls touch-action="pan-y"
+          interaction-prompt="none" shadow-intensity="0" exposure="1.05"
+          alt="Baseline 47-view photogrammetry reconstruction of templeRing">
+        </model-viewer>
+        <div class="viewer-hint">drag to orbit</div>
+      </div>
+      <div class="dl"><span class="note" style="margin-top:0">Cleaner, complete silhouette on all sides — still the reference for an isolated object.</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3 style="margin-bottom:10px">Measured on Colab (from <code>run_info.json</code> / <code>export_stats.json</code>)</h3>
+    <div class="stats">
+      <div class="stat"><div class="k">Device / software</div><div class="v">Tesla T4 <small>16 GB class</small></div><div class="n">reported 14,912.7 MiB · torch 2.9.1+cu128 · CUDA 12.8 · Python 3.11.18</div></div>
+      <div class="stat"><div class="k">Views</div><div class="v">8 <small>of 47</small></div><div class="n">indices 0, 1, 4, 27, 33, 42, 45, 46 · gaps 39.65–51.84°</div></div>
+      <div class="stat"><div class="k">Valid pixels</div><div class="v">438,415</div><div class="n">8 views · 48,157–65,028 per view (23.7–32.0%)</div></div>
+      <div class="stat"><div class="k">Mesh in GLB</div><div class="v">284,725 <small>tris</small></div><div class="n">148,876 vertices · quadric-simplified from 850,906 tris / 437,466 verts (33.5%) to fit ≤8 MB</div></div>
+      <div class="stat"><div class="k">GLB / PLY</div><div class="v">7.59 / 7.01 <small>MB</small></div><div class="n">7,593,932 B / 7,014,883 B · vertex color + smooth normals, double-sided</div></div>
+      <div class="stat"><div class="k">Inference</div><div class="v">8.9 <small>s</small></div><div class="n">total 124.1 s incl. 49.9 s weight download, 32.1 s load, 5.6 s post, 7.5 s export</div></div>
+      <div class="stat"><div class="k">Peak RAM</div><div class="v">5,030 <small>MB</small></div><div class="n">ru_maxrss 5,029.6 MB (sampled RSS 4,965.4 MB) · host 13.6 GB reported</div></div>
+      <div class="stat"><div class="k">Peak VRAM</div><div class="v">4,312 <small>MiB</small></div><div class="n">torch reserved (3,535 alloc.; weights 2,545 MiB) on a 16 GB T4</div></div>
+    </div>
+    <dl class="kv">
+      <dt>Checkpoint</dt><dd><code>facebook/map-anything-apache</code> @ <code>00f9c245…</code> · <code>model.safetensors</code> 4,914,062,480 B · 168 fp32 + 568 fp16 tensors + 76 alias keys; downloaded in 49.9 s on Colab</dd>
+      <dt>Precision</dt><dd>Same hybrid recipe: fp16 DINOv2/info-sharing backbone, fp32 geometric encoders and fp32 dense/pose/scale heads; masked inputs, image-only, confidence mask off</dd>
+      <dt>Tag / provenance</dt><dd><code>templeRing_8v518_hybrid_h32</code> · run on Colab (different machine); artifacts and metadata copies in project <code>colab_upgrade/</code>; summary in <code>results.json → colab_t4_upgrade</code></dd>
+      <dt>Bounding box</dt><dd>extent 7.80 × 6.77 × 7.21 model units (upstream 180° X rotation convention)</dd>
+    </dl>
+  </div>
+
+  <h3 style="margin-top:22px;font-size:18px">Colab T4 8-view vs local 2-view vs baseline</h3>
+  <div class="table-wrap" style="margin-top:10px">
+    <table>
+      <thead><tr><th style="width:20%">Fact</th><th style="width:28%">Local 2-view · GTX 1650 SUPER</th><th style="width:28%">Colab T4 upgrade · 8-view</th><th style="width:24%">Baseline · 47-view photogrammetry</th></tr></thead>
+      <tbody>
+        <tr><td><b>Views</b></td><td>2 of 47: frames 1 &amp; 13 (indices 0, 12; 81.58° apart)</td><td>8 of 47: indices 0, 1, 4, 27, 33, 42, 45, 46; azimuth gaps 39.65–51.84° (ideal 45°)</td><td>47 of 47 COLMAP-registered views</td></tr>
+        <tr><td><b>Hardware / stack</b></td><td>GTX 1650 SUPER 4 GB · torch 2.9.1+cu126 · Python 3.12.10</td><td>Tesla T4 16 GB class · torch 2.9.1+cu128 · CUDA 12.8 · Python 3.11.18</td><td>Pre-existing obj3d pipeline stages (not re-run here)</td></tr>
+        <tr><td><b>Valid pixels</b></td><td>113,367 (50,884 + 62,483; 25.1% / 30.8%)</td><td>438,415 (48,157–65,028 per view; 23.7–32.0%)</td><td>n/a (photogrammetry / texture)</td></tr>
+        <tr><td><b>Mesh in GLB</b></td><td>113,044 verts / 219,294 tris · unsimplified · 2 per-view meshes</td><td>148,876 verts / 284,725 tris · simplified from 850,906 tris (33.5%) · 8 per-view meshes</td><td>32,551 verts / 64,979 tris · single web-optimized mesh</td></tr>
+        <tr><td><b>GLB / PLY</b></td><td>5.80 MB (5,799,216 B) / 1.81 MB</td><td>7.59 MB (7,593,932 B) / 7.01 MB (7,014,883 B)</td><td>1.95 MB (1,952,752 B) web copy; 61.9 MB source</td></tr>
+        <tr><td><b>Inference / total</b></td><td>33.8 s / 174.7 s (load 132.4 s)</td><td>8.9 s / 124.1 s incl. 49.9 s download, 32.1 s load, 5.6 s post, 7.5 s export</td><td>Pipeline stages: cameras 102.8 s · recon 220.8 s · export 374.4 s</td></tr>
+        <tr><td><b>Peak RAM / VRAM</b></td><td>6,905 MB working set / 3,240 MiB torch reserved (3,067 alloc.)</td><td>5,030 MB max RSS / 4,312 MiB torch reserved (3,535 alloc.; weights 2,545 MiB)</td><td>8,219 MB peak RSS (export) / 409–650 MB VRAM across stages</td></tr>
+        <tr><td><b>Coverage (visual)</b></td><td>One side only; back unseen; pale sheet with floaters</td><td>Fuller around the ring: three tiers of columns at 0°, plus side/back surfaces visible on orbit; still ragged, gappy, non-watertight</td><td>Complete 360° isolated object; clean silhouette, warm sandstone colour</td></tr>
+        <tr><td><b>Quantitative accuracy</b></td><td colspan="3" class="warn">Not measured — no alignment, Chamfer distance, F-score or PSNR was computed for any of these results. The Colab run is on different hardware with a different view count, so its timings are not apples-to-apples with the local 2-view numbers.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout good"><b>Honest visual read (inspected rendered GLB at 0°, 60°, 120°, 180°, 240°, 300°):</b> eight views clearly add mass and sides. At the default 0° orbit the structure now shows three tiers of columns and a fuller right flank than the local 2-view sheet; orbiting to ~120°/180° reveals side and back colonnades that the 2-view result never had (the 2-view sheet has nothing behind it). But it is <b>not</b> a clean 3D object: the surface is pale/overexposed, the perimeter is ragged and spiky, black gaps show through the colonnade, and overlapping per-view sheets plus floating shards remain (60°/240° look especially torn). The 47-view baseline is still much cleaner and solid-looking. No accuracy claim is made.</div>
+  <div class="callout"><b>Why the Colab 8-view numbers differ:</b> the upgrade ran on a 16 GB Tesla T4 with 8 views and an 8 MB GLB budget, versus 2 views on a 4 GB GTX 1650 SUPER with a 6 MB budget locally. Its 8.9 s inference is on different hardware and more views; its 148,876 verts / 284,725 tris reflect quadric simplification from 850,906 full per-view triangles (ratio 33.5%, fast-simplification, nearest-original-vertex colours) to bring the GLB to 7.59 MB. The PLY keeps all 438,415 valid points. Full 47-view MapAnything inference was still not run.</div>
+</section>
+
 <section id="scenes">
-  <h2><span class="num">06</span>Across the dataset — per-scene 2-view comparison</h2>
-  <p class="sub" id="scenes-intro">The same established recipe on <b>eleven further thesis scenes</b> — 12 / 12 scenes in total with templeRing: two background-masked input frames chosen roughly opposite around the ring from the scene’s camera azimuths (178.6–180.0° apart), native <code>longest_side=518</code> mapping, image-only (no cameras/depth passed), hybrid precision (fp16 backbone, fp32 geometric encoders and heads). Every card pairs the MapAnything GLB with the scene’s web-optimized baseline GLB — shared copies for bust, ganesha, fine_octopus, fine_plant and dinoRing; TripoSR showcase copies for fine_dino_skull, templeSparse, dinoSparse and ignatius; and locally built sloppy-mode baselines for fine_fence and fine_flower (see cards and §07). Both viewers auto-frame independently, so on-screen size is not a scale comparison.</p>
+  <h2><span class="num">07</span>Across the dataset — per-scene 2-view comparison</h2>
+  <p class="sub" id="scenes-intro">The same established recipe on <b>eleven further thesis scenes</b> — 12 / 12 scenes in total with templeRing: two background-masked input frames chosen roughly opposite around the ring from the scene’s camera azimuths (178.6–180.0° apart), native <code>longest_side=518</code> mapping, image-only (no cameras/depth passed), hybrid precision (fp16 backbone, fp32 geometric encoders and heads). Every card pairs the MapAnything GLB with the scene’s web-optimized baseline GLB — shared copies for bust, ganesha, fine_octopus, fine_plant and dinoRing; TripoSR showcase copies for fine_dino_skull, templeSparse, dinoSparse and ignatius; and locally built sloppy-mode baselines for fine_fence and fine_flower (see cards and §08). Both viewers auto-frame independently, so on-screen size is not a scale comparison.</p>
   <div class="callout"><b>How to read these cards.</b> Each MapAnything result comes from <b>2 of the available views</b> (2 of 16 for templeSparse/dinoSparse, 2 of 66 for ignatius) and is <b>not fused/refined</b>; each baseline is the pre-existing multi-view photogrammetry result. Opposite views have little pixel overlap, so some MapAnything outputs split into two separate surface sheets or miss most of the object — those outcomes are stated on each card and are not hidden. No ground-truth accuracy metric was computed.</div>
   <!-- SCENES_BEGIN -->
   <article class="scene-card" id="scene-bust">
@@ -768,12 +851,12 @@
 </section>
 
 <section id="notes">
-  <h2><span class="num">07</span>Known gaps &amp; honest notes</h2>
+  <h2><span class="num">08</span>Known gaps &amp; honest notes</h2>
   <p class="sub">Everything that did not go smoothly, what was skipped, and what the results do <b>not</b> establish.</p>
   <div class="gaps">
     <div class="gap">
       <h3>Reduced-budget runs, not the default full pipeline</h3>
-      <p>The 4 GB GTX 1650 SUPER cannot hold the 1.26 B-parameter model in its checkpoint format (4.9 GB F32 weights alone). MapAnything therefore ran with <b>2 masked views per scene</b> (native 518 mapping: 518×392, 518×518, 518×252, 392×518, 336×518 or 518×336 depending on image aspect) plus two 4-view templeRing probes at 392×294. Full-ring MapAnything runs (45–66 views) and native-518 multi-view were <b>not attempted</b>. Every thesis scene in the comparison set — including the sparse-view sets <code>templeSparse</code> / <code>dinoSparse</code> and the legacy <code>ignatius</code> set — was run with the 2-view recipe; 12 / 12 scenes are covered. Upstream profiling targets much larger GPUs; we did not measure their recommended VRAM.</p>
+      <p>The 4 GB GTX 1650 SUPER cannot hold the 1.26 B-parameter model in its checkpoint format (4.9 GB F32 weights alone). Locally, MapAnything therefore ran with <b>2 masked views per scene</b> (native 518 mapping: 518×392, 518×518, 518×252, 392×518, 336×518 or 518×336 depending on image aspect) plus two 4-view templeRing probes at 392×294. A separate <b>Colab Tesla T4 upgrade</b> adds one <b>8-view templeRing run at 518×392</b> (§06) — still far from the full 47-frame ring. Full-ring MapAnything runs (45–66 views) were <b>not attempted</b>. Every thesis scene in the comparison set — including the sparse-view sets <code>templeSparse</code> / <code>dinoSparse</code> and the legacy <code>ignatius</code> set — is covered; 12 / 12 scenes are shown, with templeRing also having the 8-view upgrade.</p>
     </div>
     <div class="gap">
       <h3>Precision workaround was required; all-fp16 inference produced NaNs</h3>
@@ -793,11 +876,15 @@
     </div>
     <div class="gap">
       <h3>Metric scale, orientation and accuracy were not validated</h3>
-      <p>MapAnything applies its predicted metric scaling factor (6.47 for the templeRing 2-view run, 6.33 arc, 6.20 for the 90° run; across the eight added scenes it ranges from 1.75 on fine_fence to 6.72 on fine_dino_skull) and reports coordinates in its own metric frame (templeRing 2-view bounding box ≈ 9.46 × 7.07 × 6.48 units). We did not compare these to the real object dimensions or to the baselines’ scales; model-viewer auto-frames every asset, so apparent size on screen says nothing about metric agreement. Export follows upstream’s 180° rotation about X for upright display. No ground-truth geometry, Chamfer/F-score, or camera-pose error was computed — <b>visual similarity is not geometric accuracy</b>.</p>
+      <p>MapAnything applies its predicted metric scaling factor (6.47 for the templeRing 2-view run, 6.33 arc, 6.20 for the 90° run, 5.69 for the Colab 8-view run; across the eleven added scenes it ranges from 1.75 on fine_plant / fine_fence to 6.72 on fine_dino_skull) and reports coordinates in its own metric frame (templeRing 2-view bounding box ≈ 9.46 × 7.07 × 6.48 units; 8-view extent ≈ 7.80 × 6.77 × 7.21 units). We did not compare these to the real object dimensions or to the baselines’ scales; model-viewer auto-frames every asset, so apparent size on screen says nothing about metric agreement. Export follows upstream’s 180° rotation about X for upright display. No ground-truth geometry, Chamfer/F-score, or camera-pose error was computed — <b>visual similarity is not geometric accuracy</b>.</p>
     </div>
     <div class="gap">
       <h3>Web export and baseline caveats</h3>
-      <p>MapAnything GLBs are unions of per-view pixel-grid triangles with a white double-sided material × vertex colors and cached smooth normals; they are not watertight and rely on double-sided rendering. Sizes range from <b>1.32 MB</b> (ganesha, 49,928 tris) to <b>5.94 MB</b> (templeRing 4-view, 223,376 tris). The four templeRing runs and most added scenes are unsimplified (including templeSparse 4.48 MB and ignatius 2.31 MB); three larger added-scene runs were quadric-simplified with <code>fast_simplification</code> to stay within a 6 MB web budget — bust 289,914→211,998 tris (5.55 MB), dinoRing 347,590→211,999 (5.61 MB) and dinoSparse 276,924→211,998 (5.60 MB) — and each PLY keeps every valid point. For baselines: the five shared copies are web-optimized derivatives (the templeRing copy is 64,979 faces / baked vertex colors, 61.9 MB source → 1.95 MB); <b>fine_dino_skull</b> reuses the TripoSR showcase copy (154,302 faces, 9.57 MB; quadric simplification stopped at the 0.002 error tolerance); <b>fine_fence</b> and <b>fine_flower</b> were built locally with the read-only shared tooling in sloppy mode from 1.95 M / 2.38 M-face sources (fence 59,340 faces / 1.15 MB; flower 248,160 faces / 7.00 MB) because topology-aware simplification stalled at 17 MB / 31 MB. Those two sloppy baselines are complete in silhouette but visibly simplified; the flower baseline in particular loses most pink texture and appears brown.</p>
+      <p>MapAnything GLBs are unions of per-view pixel-grid triangles with a white double-sided material × vertex colors and cached smooth normals; they are not watertight and rely on double-sided rendering. Sizes range from <b>1.32 MB</b> (ganesha, 49,928 tris) to <b>7.59 MB</b> (Colab 8-view upgrade, 284,725 tris; its own 8 MB budget), with local 2/4-view runs at 1.32–5.94 MB. Local templeRing runs and most added scenes are unsimplified (including templeSparse 4.48 MB and ignatius 2.31 MB); three larger added-scene runs were quadric-simplified with <code>fast_simplification</code> to stay within a 6 MB web budget — bust 289,914→211,998 tris (5.55 MB), dinoRing 347,590→211,999 (5.61 MB) and dinoSparse 276,924→211,998 (5.60 MB) — plus the Colab 8-view run, simplified 850,906→284,725 tris (7.59 MB, 8 MB budget); each PLY keeps every valid point. For baselines: the five shared copies are web-optimized derivatives (the templeRing copy is 64,979 faces / baked vertex colors, 61.9 MB source → 1.95 MB); <b>fine_dino_skull</b> reuses the TripoSR showcase copy (154,302 faces, 9.57 MB; quadric simplification stopped at the 0.002 error tolerance); <b>fine_fence</b> and <b>fine_flower</b> were built locally with the read-only shared tooling in sloppy mode from 1.95 M / 2.38 M-face sources (fence 59,340 faces / 1.15 MB; flower 248,160 faces / 7.00 MB) because topology-aware simplification stalled at 17 MB / 31 MB. Those two sloppy baselines are complete in silhouette but visibly simplified; the flower baseline in particular loses most pink texture and appears brown.</p>
+    </div>
+    <div class="gap">
+      <h3>Colab T4 8-view upgrade is fuller, not finished</h3>
+      <p>The 8-view templeRing run was executed on a 16 GB-class Tesla T4 (torch 2.9.1+cu128, CUDA 12.8, Python 3.11.18), not on the local 4 GB GTX 1650 SUPER. It adds mass and side/back coverage — the default 0° view shows three tiers of columns and a fuller flank, and orbiting exposes surfaces the 2-view sheet never had — but the surface is pale, the edges are ragged/spiky, gaps show through, and per-view sheets overlap rather than fusing into a watertight mesh. Its GLB is 7.59 MB after simplification from 850,906 to 284,725 triangles (8 MB budget; 148,876 verts), and its PLY keeps all 438,415 valid points. Its 8.9 s inference and 4,312 MiB reserved VRAM are not comparable to local 2-view numbers (different GPU, more views). Full 47-view MapAnything inference was still not run, and no accuracy metric was computed.</p>
     </div>
     <div class="gap">
       <h3>Environment and install hiccups</h3>
@@ -807,7 +894,7 @@
 </section>
 
 <section id="sources">
-  <h2><span class="num">08</span>Sources, licence &amp; reproducibility</h2>
+  <h2><span class="num">09</span>Sources, licence &amp; reproducibility</h2>
   <div class="grid g3">
     <div class="card">
       <span class="tag">Upstream</span>
